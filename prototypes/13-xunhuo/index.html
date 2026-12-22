@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>五元尋火</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* VOICE: alert but calm, a forest ranger's survey, the 五元 family
+   IDEA: a ranger's grid map of a smouldering forest; each element senses heat in its own shape
+   PICTURE: the survey grid, large, with the sensing area of the chosen clue outlined
+   COLOUR and TYPE: misty green ground, mossy covered tiles, element colours on clues, ember red for fire; WenKai titles, Noto Sans TC text
+   LAYOUT: grid left with mode switch under it, sensing shapes right; stacks below 860px */
+:root{color-scheme:light dark;
+  --bg:light-dark(#EAF1EE,#0F1715);--surface:light-dark(#FFFFFF,#17221F);--sunk:light-dark(#F3F7F5,#121C19);
+  --ink:light-dark(#1B2925,#E3EDE9);--muted:light-dark(#5A6B66,#93A6A0);--line:light-dark(#C9D6D1,#2F3E39);
+  --accent:light-dark(#2C7A67,#5CC2A6);--soft:light-dark(#D7ECE5,#1E3A32);--warn:light-dark(#B4432C,#F08A70);
+  --moss:light-dark(#A9C4B3,#2E4A3F);--moss2:light-dark(#8FB09C,#25403A);--open:light-dark(#F8FAF8,#1A2522);
+  --ember:#E2582E;--area:light-dark(rgba(44,122,103,.20),rgba(92,194,166,.22));
+  --display:"LXGW WenKai TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);overflow-x:clip;
+  padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(40px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px}
+h1{font-family:var(--display);font-size:clamp(32px,6vw,44px);line-height:1.05;margin:0;letter-spacing:.04em}
+.sub{margin:4px 0 0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.qhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.qhead h2{font-family:var(--display);font-size:26px;margin:0}
+.stats{display:flex;gap:16px;color:var(--muted);font-size:15px;font-variant-numeric:tabular-nums}
+.stats b{color:var(--ink);font-size:18px}
+.seg{display:flex;background:var(--sunk);border-radius:12px;padding:3px;gap:2px;width:max-content;max-width:100%;flex-wrap:wrap}
+.seg button{font:inherit;font-size:15px;min-height:40px;padding:6px 14px;border:0;border-radius:9px;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--surface)}
+.stage{background:var(--sunk);border-radius:12px;padding:clamp(8px,2.5vw,18px)}
+.board{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;width:min(100%,520px);margin:0 auto;container-type:inline-size;user-select:none;-webkit-user-select:none}
+.t{all:unset;aspect-ratio:1;border-radius:14%;position:relative;display:grid;place-items:center;cursor:pointer;font:700 calc(100cqi/var(--n)*.42)/1 var(--display)}
+.t.hid{background:var(--moss);box-shadow:inset 0 -.7cqi 0 var(--moss2)}
+.t.hid:hover{filter:brightness(1.05)}
+.t.open{background:var(--open);box-shadow:inset 0 0 0 1px var(--line);cursor:default}
+.t.open.clue{cursor:pointer}
+.t .num{width:76%;height:76%;border-radius:50%;display:grid;place-items:center;font-variant-numeric:tabular-nums;box-shadow:inset 0 -3px 0 rgba(0,0,0,.14)}
+.t .g{position:absolute;top:4%;left:7%;font-size:calc(100cqi/var(--n)*.2);color:var(--muted);font-family:var(--display)}
+.t.flag::after{content:'火';width:62%;height:62%;border-radius:50% 50% 45% 45%;background:var(--ember);color:#fff;display:grid;place-items:center;font-size:calc(100cqi/var(--n)*.3)}
+.t.boom{background:var(--warn)}
+.t.boom::after{content:'火';color:#fff;font-size:calc(100cqi/var(--n)*.4)}
+.t.fire-end{background:color-mix(in srgb,var(--ember) 25%,var(--open))}
+.t.fire-end::after{content:'火';color:var(--ember)}
+.t.area{box-shadow:inset 0 0 0 3px var(--accent)}
+.t.area.hid{background:color-mix(in srgb,var(--accent) 35%,var(--moss))}
+.t.src{outline:3px solid var(--ink);outline-offset:1px}
+.t.hl{box-shadow:0 0 0 4px var(--accent);z-index:1}
+.t.wrongflag::before{content:'';position:absolute;inset:8%;border:3px solid var(--warn);border-radius:50%;z-index:2}
+.t:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.pop{animation:pop .3s ease-out}
+@keyframes pop{from{transform:scale(.6);opacity:.4}to{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+.ctl{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-size:15px;min-height:44px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 16px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.btn:disabled{opacity:.45;cursor:default}
+:is(.btn,.seg button):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.msg{min-height:1.6em;margin:0;text-align:center;color:var(--muted)}
+.msg.bad{color:var(--warn)}.msg.good{color:var(--accent);font-weight:500}
+aside h3{font-family:var(--display);font-size:20px;margin:0}
+aside p,aside li{margin:0;color:var(--muted);font-size:15px}
+aside ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+aside li b{color:var(--ink)}
+.shapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.shape{display:flex;gap:10px;align-items:center;background:var(--sunk);border-radius:10px;padding:8px}
+.mini{display:grid;grid-template-columns:repeat(7,9px);gap:2px;flex:none}
+.mini i{width:9px;height:9px;border-radius:2px;background:var(--line)}
+.mini i.on{background:var(--accent)}
+.mini i.me{border-radius:50%}
+.shape b{display:block;font-family:var(--display);font-size:16px}
+.shape span{font-size:13px;color:var(--muted);line-height:1.35;display:block}
+kbd{font:13px var(--body);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--surface);color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>五元尋火</h1>
+      <p class="sub">森林裡藏著悶燒的火種。翻開安全的土地，每種元素會用自己的方式感應附近有幾個火種。</p>
+    </div>
+    <div class="seg" id="tiers" role="group" aria-label="難度">
+      <button data-t="l">初階</button><button data-t="m">中階</button><button data-t="h">高階</button>
+    </div>
+  </header>
+  <div class="grid">
+    <main class="panel">
+      <div class="qhead"><h2 id="title"></h2>
+        <div class="stats"><span>剩餘火種 <b id="left">0</b></span><span>失誤 <b id="miss">0</b></span></div></div>
+      <div class="stage"><div id="board"></div></div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+      <div class="ctl">
+        <div class="seg" id="modeSeg" role="group" aria-label="點擊時">
+          <button data-m="dig">翻開</button><button data-m="flag">標記火種</button>
+        </div>
+        <div class="actions">
+          <button class="btn" id="hintBtn">提示一步</button>
+          <button class="btn primary" id="newBtn">換一片林地</button>
+        </div>
+      </div>
+    </main>
+    <aside class="panel">
+      <h3>感應範圍</h3>
+      <p>翻開的格子會顯示一種元素和一個數字：數字是它<b>感應範圍</b>內有幾個火種。點一下翻開的格子，盤面上會框出它的範圍。</p>
+      <div class="shapes" id="shapes"></div>
+      <h3>玩法</h3>
+      <ul>
+        <li>翻開你確定安全的格子。翻到火種算一次失誤，那個火種會被撲滅並留在盤面上。</li>
+        <li>確定是火種的格子，用「標記火種」模式插上記號。電腦可以按右鍵，手機可以長按。</li>
+        <li>翻開所有安全的格子就完成了。失誤越少越好。</li>
+        <li>「提示一步」會告訴你下一格能推出什麼，以及是靠哪一格的線索推出來的。</li>
+      </ul>
+      <p>每一局都由程式先完整推理過一遍，確認只要從一開始翻開的格子出發，就能一路推理到底，完全不必用猜的。</p>
+    </aside>
+  </div>
+</div>
+
+<script>
+{
+const EL={forest:{n:'森林',g:'林',c:'#3B8F55',f:'#fff',d:'斜角四格',why:'樹枝往四個斜角伸展'},
+  rain:{n:'雨',g:'雨',c:'#4C8FD6',f:'#fff',d:'上下左右四格',why:'雨水往十字流開'},
+  sea:{n:'海洋',g:'海',c:'#1E6A86',f:'#fff',d:'周圍八格',why:'海浪包圍四周'},
+  sun:{n:'太陽',g:'日',c:'#F2B33D',f:'#3A2600',d:'整行與整列',why:'陽光一路照到邊'},
+  earth:{n:'大地',g:'土',c:'#946A42',f:'#fff',d:'上下左右各兩格',why:'地脈往四方延伸兩格'}};
+function rng(seed){let a=seed>>>0;const f=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  return {f,int:(lo,hi)=>lo+Math.floor(f()*(hi-lo+1)),pick:a=>a[Math.floor(f()*a.length)],
+    shuf:a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(f()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}}}
+const newSeed=()=>(Math.random()*4294967296>>>0).toString(36);
+const OFF={forest:[[-1,-1],[-1,1],[1,-1],[1,1]],rain:[[-1,0],[1,0],[0,-1],[0,1]],
+  sea:[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]],earth:[[-1,0],[1,0],[0,-1],[0,1],[-2,0],[2,0],[0,-2],[0,2]]};
+function area(n,el,i){const r=Math.floor(i/n),c=i%n,o=[];
+  if(el==='sun'){for(let k=0;k<n;k++){if(k!==c)o.push(r*n+k);if(k!==r)o.push(k*n+c)}return o}
+  for(const [dr,dc] of OFF[el]){const y=r+dr,x=c+dc;if(y>=0&&y<n&&x>=0&&x<n)o.push(y*n+x)}return o}
+
+// ---------- logic solver ----------
+// st: 0 unknown, 1 revealed safe, 2 known fire. Returns one deduction or null.
+function deduce(B,st){
+  const {n,fire,el,num,total}=B,cons=[];
+  for(let i=0;i<n*n;i++){if(st[i]!==1)continue;const a=area(n,el[i],i);const U=a.filter(j=>st[j]===0);if(!U.length)continue;
+    cons.push({src:i,U,need:num[i]-a.filter(j=>st[j]===2).length})}
+  for(const k of cons){if(k.need===0)return {cell:k.U[0],fire:false,src:[k.src]};if(k.need===k.U.length)return {cell:k.U[0],fire:true,src:[k.src]}}
+  for(const a of cons)for(const b of cons){if(a===b||a.U.length>=b.U.length)continue;const sa=new Set(a.U);if(!a.U.every(x=>b.U.includes(x)))continue;
+    const diff=b.U.filter(x=>!sa.has(x)),d=b.need-a.need;
+    if(d===0)return {cell:diff[0],fire:false,src:[a.src,b.src]};if(d===diff.length)return {cell:diff[0],fire:true,src:[a.src,b.src]}}
+  // two clues that overlap: if one needs more than the other can hold outside the overlap
+  for(const a of cons)for(const b of cons){if(a===b)continue;const inter=a.U.filter(x=>b.U.includes(x));if(!inter.length)continue;
+    const aOut=a.U.filter(x=>!inter.includes(x)),bOut=b.U.filter(x=>!inter.includes(x));
+    const minIn=Math.max(0,a.need-aOut.length),maxIn=Math.min(inter.length,b.need);
+    if(minIn===b.need&&bOut.length)return {cell:bOut[0],fire:false,src:[a.src,b.src]};
+    if(maxIn<=a.need-aOut.length&&aOut.length&&a.need-maxIn===aOut.length)return {cell:aOut[0],fire:true,src:[a.src,b.src]}}
+  const unk=[...st.keys()].filter(i=>st[i]===0),left=total-[...st].filter(v=>v===2).length;
+  if(unk.length&&left===0)return {cell:unk[0],fire:false,src:[]};if(unk.length&&left===unk.length)return {cell:unk[0],fire:true,src:[]};
+  return null;
+}
+function runSolver(B,st){for(let k=0;k<B.n*B.n*2;k++){const d=deduce(B,st);if(!d)break;st[d.cell]=d.fire?2:1}return st}
+const SPEC={l:{n:6,fires:6,els:['forest','rain','sea']},m:{n:8,fires:11,els:['forest','rain','sea','sun']},h:{n:9,fires:15,els:['forest','rain','sea','sun','earth']}};
+function generate(tier,seed){
+  const R=rng(parseInt(seed,36)),{n,fires,els}=SPEC[tier];let best=null;
+  for(let tries=0;tries<12;tries++){
+    const fire=new Uint8Array(n*n);R.shuf([...Array(n*n).keys()]).slice(0,fires).forEach(i=>fire[i]=1);
+    const el=[...Array(n*n)].map(()=>R.pick(els)),num=el.map((e,i)=>area(n,e,i).filter(j=>fire[j]).length);
+    const B={n,fire,el,num,total:fires};
+    const safe=[...Array(n*n).keys()].filter(i=>!fire[i]);
+    // start from a quiet spot: a safe cell with few fires around helps the first steps
+    const start=R.shuf(safe).sort((a,b)=>num[a]-num[b])[0];
+    const giv=[start];let st=new Uint8Array(n*n);st[start]=1;st=runSolver(B,st);
+    while(safe.some(i=>st[i]!==1)){const rest=R.shuf(safe.filter(i=>st[i]!==1));const g=rest[0];giv.push(g);st[g]=1;st=runSolver(B,st)}
+    const cand={...B,giv,seed};if(!best||giv.length<best.giv.length)best=cand;if(giv.length<=2)break;
+  }
+  return best;
+}
+
+// ---------- game ----------
+const $=id=>document.getElementById(id);
+let tier='l',B=null,st=null,flags=null,miss=0,mode='dig',sel=-1,hlCell=-1,src=[],done=false,helps=0;
+try{tier=localStorage.getItem('five-mine-tier')||'l'}catch(e){}
+function start(){B=generate(tier,newSeed());st=new Uint8Array(B.n*B.n);flags=new Uint8Array(B.n*B.n);B.giv.forEach(i=>st[i]=1);openZeros([...B.giv]);
+  miss=0;sel=-1;hlCell=-1;src=[];done=false;helps=0;msg(`一開始先幫你翻開了 ${B.giv.length} 格。點一下有數字的格子，看看它的感應範圍。`);draw()}
+function msg(t,c=''){$('msg').textContent=t;$('msg').className='msg '+c}
+function draw(){
+  const {n,el,num,fire}=B,ar=new Set(sel>=0?area(n,el[sel],sel):[]);
+  $('tiers').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tier));
+  $('modeSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+  $('title').textContent=`${{l:'初階',m:'中階',h:'高階'}[tier]}・${n}×${n}`;
+  const known=[...st].filter(v=>v===2).length+[...flags].filter(Boolean).length;
+  $('left').textContent=B.total-known;$('miss').textContent=miss;
+  let h='';
+  for(let i=0;i<n*n;i++){const cls=['t'];let inner='',lab;
+    if(st[i]===1){cls.push('open','clue');const e=EL[el[i]];inner=`<span class="g">${e.g}</span><span class="num" style="background:${e.c};color:${e.f}">${num[i]}</span>`;lab=`${e.n}，感應到 ${num[i]} 個火種`}
+    else if(st[i]===2){cls.push('boom');lab='翻到的火種'}
+    else if(done&&fire[i]){cls.push('fire-end');lab='火種'}
+    else{cls.push('hid');if(flags[i])cls.push('flag');lab=flags[i]?'標記為火種':'未翻開'}
+    if(ar.has(i))cls.push('area');if(i===sel)cls.push('src');if(src.includes(i)&&i!==sel)cls.push('src');if(i===hlCell)cls.push('hl');
+    if(done&&flags[i]&&!fire[i])cls.push('wrongflag');
+    h+=`<button class="${cls.join(' ')}" data-i="${i}" aria-label="第 ${Math.floor(i/n)+1} 行第 ${i%n+1} 格：${lab}">${inner}</button>`}
+  $('board').innerHTML=`<div class="board" style="--n:${n}">${h}</div>`;
+  $('shapes').innerHTML=SPEC[tier].els.map(k=>{const e=EL[k];let m='';
+    for(let r=-3;r<=3;r++)for(let c=-3;c<=3;c++){const on=k==='sun'?(!r||!c)&&(r||c):(OFF[k]||[]).some(([a,b])=>a===r&&b===c);m+=`<i class="${on?'on':''} ${!r&&!c?'me':''}" style="${!r&&!c?`background:${e.c}`:''}"></i>`}
+    return `<div class="shape"><div class="mini" aria-hidden="true">${m}</div><div><b>${e.n}</b><span>${e.d}<br>${e.why}</span></div></div>`}).join('');
+  $('hintBtn').disabled=done;
+}
+function reveal(i){
+  if(st[i]||flags[i]||done)return;
+  if(B.fire[i]){st[i]=2;miss++;msg(`那裡是火種！已經撲滅，算一次失誤。`,'bad')}
+  else{st[i]=1;msg('');openZeros([i])}
+  checkWin();
+}
+// a clue of 0 means its whole sensing area is safe, so open it right away
+function openZeros(q){while(q.length){const i=q.pop();if(B.num[i]!==0)continue;for(const j of area(B.n,B.el[i],i))if(st[j]===0&&!flags[j]&&!B.fire[j]){st[j]=1;q.push(j)}}}
+function checkWin(){if([...st.keys()].every(i=>B.fire[i]||st[i]===1)){done=true;sel=-1;
+  const wrong=[...flags.keys()].filter(i=>flags[i]&&!B.fire[i]).length;
+  msg(`林地安全了！失誤 ${miss} 次${helps?`，用了 ${helps} 次提示`:''}。${miss===0&&!helps?'完美的推理！':''}`,'good')}}
+function onCell(i,asFlag){
+  if(done)return;hlCell=-1;src=[];
+  if(st[i]===1){sel=sel===i?-1:i;draw();return}
+  if(st[i]===2)return;
+  if(asFlag||mode==='flag'){flags[i]=flags[i]?0:1}else reveal(i);
+  draw();
+}
+$('board').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;if(longPressed){longPressed=false;return}onCell(+b.dataset.i,false)});
+$('board').addEventListener('contextmenu',e=>{const b=e.target.closest('[data-i]');if(!b)return;e.preventDefault();onCell(+b.dataset.i,true)});
+let lp=null,longPressed=false;
+$('board').addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;const b=e.target.closest('[data-i]');if(!b)return;longPressed=false;
+  lp=setTimeout(()=>{longPressed=true;onCell(+b.dataset.i,true);try{navigator.vibrate&&navigator.vibrate(20)}catch(x){}},450)});
+['pointerup','pointercancel','pointerleave'].forEach(t=>$('board').addEventListener(t,()=>clearTimeout(lp)));
+$('modeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){mode=b.dataset.m;draw()}});
+$('hintBtn').addEventListener('click',()=>{
+  if(done)return;helps++;
+  // reason only from what the player has uncovered and from fires already found
+  const s2=new Uint8Array(st);flags.forEach((f,i)=>{if(f&&B.fire[i])s2[i]=2});
+  const d=deduce(B,s2);
+  if(!d){const g=[...st.keys()].find(i=>!B.fire[i]&&st[i]!==1);st[g]=1;hlCell=g;sel=-1;src=[];msg('幫你翻開了一格。');checkWin();draw();return}
+  hlCell=d.cell;src=d.src;sel=d.src.length===1?d.src[0]:-1;
+  if(d.fire){flags[d.cell]=1;msg(d.src.length?`發亮的那格一定是火種，已幫你標記。看看${d.src.length>1?'這兩格黑框線索放在一起':'黑框那格的線索'}就知道為什麼。`:'剩下的格子全部都是火種。')}
+  else{reveal(d.cell);if(!done)msg(d.src.length?`發亮的那格一定安全，已幫你翻開。依據是${d.src.length>1?'這兩格黑框線索放在一起看':'黑框那格的線索'}。`:'火種已經全部找到，剩下的都安全。')}
+  draw()});
+$('newBtn').addEventListener('click',start);
+$('tiers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tier=b.dataset.t;try{localStorage.setItem('five-mine-tier',tier)}catch(x){}start()});
+start();
+}
+</script>
+</body>
+</html>

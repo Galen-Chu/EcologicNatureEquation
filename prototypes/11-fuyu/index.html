@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>五元復育</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* VOICE: quiet and hopeful, the 五元 family
+   IDEA: a surveyor's plot map of barren land, planned before the season turns
+   PICTURE: the plot itself, large; sun rays, damp soil and spreading forest drawn on it
+   COLOUR and TYPE: misty green ground, sandy barren tiles, element colours lead; WenKai titles, Noto Sans TC text
+   LAYOUT: plot left with tools under it, level list and rules right; stacks below 860px */
+:root{color-scheme:light dark;
+  --bg:light-dark(#EAF1EE,#0F1715);--surface:light-dark(#FFFFFF,#17221F);--sunk:light-dark(#F3F7F5,#121C19);
+  --ink:light-dark(#1B2925,#E3EDE9);--muted:light-dark(#5A6B66,#93A6A0);--line:light-dark(#C9D6D1,#2F3E39);
+  --accent:light-dark(#2C7A67,#5CC2A6);--soft:light-dark(#D7ECE5,#1E3A32);--warn:light-dark(#B4432C,#F08A70);
+  --clash:light-dark(#7A5BA8,#B59BE0);--wall:light-dark(#61706A,#33433D);--wall2:light-dark(#4E5C57,#26332E);
+  --bare:light-dark(#EFE6D6,#3A3328);--bare2:light-dark(#E4D8C3,#332C22);--water:light-dark(#BFD9EA,#1D3A4C);--water2:light-dark(#9CC4DE,#24485E);
+  --ice:light-dark(#DDF1F6,#203C44);--ice2:light-dark(#7FB9C9,#6FB4C6);
+  --light:light-dark(rgba(242,179,61,.40),rgba(242,179,61,.32));--drop:#4C8FD6;--star:#E0A92E;
+  --display:"LXGW WenKai TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);overflow-x:clip;
+  padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(40px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px}
+h1{font-family:var(--display);font-size:clamp(32px,6vw,44px);line-height:1.05;margin:0;letter-spacing:.04em}
+.sub{margin:4px 0 0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.qhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.qhead h2{font-family:var(--display);font-size:26px;margin:0;line-height:1.2}
+.qhead span{color:var(--muted);font-size:14px}
+.intro{margin:-6px 0 0;color:var(--muted)}
+.intro b{color:var(--ink)}
+.seg{display:flex;background:var(--sunk);border-radius:12px;padding:3px;gap:2px;width:max-content;max-width:100%;flex-wrap:wrap}
+.seg button{font:inherit;font-size:15px;min-height:40px;padding:6px 14px;border:0;border-radius:9px;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--surface)}
+.tok{border-radius:50%;display:grid;place-items:center;flex:none;font-family:var(--display);font-weight:700;line-height:1;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),inset 0 -3px 0 rgba(0,0,0,.14)}
+.stage{background:var(--sunk);border-radius:12px;padding:clamp(8px,2.5vw,18px)}
+.plot{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;width:min(100%,480px);margin:0 auto;container-type:inline-size}
+.c{all:unset;aspect-ratio:1;position:relative;display:grid;place-items:center;border-radius:12%;cursor:default;overflow:hidden}
+.c.bare,.c.wood,.c.nest{background:var(--bare);box-shadow:inset 0 -.6cqi 0 var(--bare2)}
+.c.bare{cursor:pointer}
+.c.sea{background:var(--water);box-shadow:inset 0 -.6cqi 0 var(--water2)}
+.c.rock{background:var(--wall);box-shadow:inset 0 -.8cqi 0 var(--wall2)}
+.c.sea::before{content:'海';font:700 calc(100cqi/var(--n)*.28)/1 var(--display);color:var(--water2)}
+.c.ice{background:var(--ice)}
+.c.ice::before{content:'';position:absolute;left:50%;top:-10%;width:9%;height:120%;background:var(--ice2);border-radius:4px;transform:translateX(-50%) rotate(45deg)}
+.c.ice.b::before{transform:translateX(-50%) rotate(-45deg)}
+.c .mark{font:700 calc(100cqi/var(--n)*.28)/1 var(--display);position:relative;z-index:2}
+.c.wood .mark{color:#8A7357}.c.nest .mark{color:var(--clash)}
+.c.nest::before{content:'';position:absolute;inset:10%;border-radius:30%;border:2px dotted var(--clash)}
+.c:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.c .tok{width:70%;height:70%;font-size:calc(100cqi/var(--n)*.3);position:relative;z-index:2}
+.c .tok.res{width:62%;height:62%}
+.c.lit::after{content:'';position:absolute;inset:0;background:var(--light);z-index:1;pointer-events:none}
+.c .drop{position:absolute;top:7%;right:8%;width:16%;height:16%;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--drop);z-index:3}
+.c.tgt .ring{position:absolute;inset:6%;border-radius:50%;border:2px dashed var(--clash);z-index:3;pointer-events:none}
+.c.tgt.met .ring{border:3px solid var(--accent)}
+.c.bad .ring2{position:absolute;inset:4%;border-radius:50%;border:3px solid var(--warn);z-index:4}
+.c.hl{box-shadow:0 0 0 4px var(--accent)}
+.c.placed-sea{background:var(--water);box-shadow:inset 0 -.6cqi 0 var(--water2)}
+.wave{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.2)}to{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.wave{animation:none}}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tool{font:inherit;display:flex;align-items:center;gap:8px;min-height:50px;padding:5px 14px 5px 6px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.tool .tok{width:36px;height:36px;font-size:17px}
+.tool b{font-variant-numeric:tabular-nums}
+.tool[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+.tool:disabled{opacity:.45;cursor:default}
+.phase{display:flex;gap:6px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.phase span{padding:2px 10px;border-radius:999px;background:var(--sunk)}
+.phase span.on{background:var(--accent);color:var(--surface)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-size:15px;min-height:44px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 16px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.btn:disabled{opacity:.45;cursor:default}
+:is(.btn,.seg button,.tool,.lv):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.msg{min-height:1.6em;margin:0;text-align:center;color:var(--muted)}
+.msg.bad{color:var(--warn)}.msg.good{color:var(--accent);font-weight:500}
+.stars{color:var(--star);letter-spacing:2px}
+aside h3{font-family:var(--display);font-size:20px;margin:0}
+aside p,aside li{margin:0;color:var(--muted);font-size:15px}
+aside ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+aside li b{color:var(--ink)}
+.lvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.lv{font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:6px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.2;min-height:52px;justify-content:center}
+.lv small{font-size:12px;color:var(--star);letter-spacing:1px;min-height:1em}
+.lv[aria-current=true]{border:2px solid var(--accent);background:var(--soft)}
+.lv.new::after{content:'新';font-size:11px;color:var(--clash)}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center}
+.legend .sw{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font:700 14px var(--display);position:relative;overflow:hidden}
+.legend .sw .tok{width:24px;height:24px;font-size:12px}
+.legend span{font-size:15px;color:var(--muted)}
+.legend span b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>五元復育</h1>
+      <p class="sub">在荒地上佈置元素，讓森林長到圈起來的格子上。放好之後，看整片土地這一季怎麼變化。</p>
+    </div>
+    <div class="seg" id="modes" role="group" aria-label="模式">
+      <button data-m="path">學習路線</button><button data-m="l">隨機・初階</button><button data-m="m">隨機・中階</button><button data-m="h">隨機・高階</button>
+    </div>
+  </header>
+  <div class="grid">
+    <main class="panel">
+      <div class="qhead"><h2 id="title"></h2><span id="meta"></span></div>
+      <p class="intro" id="intro"></p>
+      <div class="stage" id="stage"></div>
+      <div class="phase" id="phase" aria-hidden="true"></div>
+      <div class="tools" id="tools"></div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+      <div class="actions">
+        <button class="btn primary" id="runBtn">開始循環</button>
+        <button class="btn" id="backBtn" hidden>回到佈置</button>
+        <button class="btn primary" id="nextBtn" hidden>下一關</button>
+        <button class="btn" id="hintBtn">提示一個</button>
+        <button class="btn" id="clearBtn">清空</button>
+        <button class="btn" id="newBtn">換一塊地</button>
+      </div>
+    </main>
+    <aside class="panel">
+      <div id="pathBox"><h3>學習路線</h3><p id="pathProg"></p><div class="lvs" id="lvs" style="margin-top:8px"></div></div>
+      <h3>這塊地上有什麼</h3>
+      <div class="legend" id="legend"></div>
+      <h3>一季的變化</h3>
+      <ul id="rules"></ul>
+      <h3>過關條件</h3>
+      <ul id="goals"></ul>
+      <p>星等看你按了幾次「開始循環」：一次成功三顆星，三次以內兩顆星。每一塊地都由程式先找到一組放法，再挑出目標，所以一定有解，但解法不一定只有一種。</p>
+    </aside>
+  </div>
+</div>
+
+<script>
+{
+const E={sun:{n:'太陽',g:'日',c:'#F2B33D',f:'#3A2600'},rain:{n:'雨',g:'雨',c:'#4C8FD6',f:'#fff'},
+  earth:{n:'大地',g:'山',c:'#6F7F78',f:'#fff'},sea:{n:'海洋',g:'海',c:'#1E6A86',f:'#fff'},
+  forest:{n:'森林',g:'林',c:'#3B8F55',f:'#fff'},mud:{n:'泥土',g:'泥',c:'#6E4B32',f:'#fff'},desert:{n:'沙漠',g:'漠',c:'#DDB377',f:'#3D2A10'},
+  fire:{n:'火',g:'火',c:'#E2582E',f:'#fff'},ash:{n:'灰燼',g:'燼',c:'#55504C',f:'#fff'}};
+const TOOLS=['sun','rain','earth','sea'];
+const tok=(id,cls='')=>`<span class="tok ${cls}" style="background:${E[id].c};color:${E[id].f}">${E[id].g}</span>`;
+function rng(seed){let a=seed>>>0;const f=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  return {f,int:(lo,hi)=>lo+Math.floor(f()*(hi-lo+1)),pick:a=>a[Math.floor(f()*a.length)],
+    shuf:a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(f()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}}}
+const newSeed=()=>(Math.random()*4294967296>>>0).toString(36);
+const BARE=0,SEA=1,ROCK=2,ICEA=3,ICEB=4,WOOD=5,NEST=6;
+const isIce=t=>t===ICEA||t===ICEB;
+
+// ---------- the season ----------
+function nb4(n,i){const r=Math.floor(i/n),c=i%n,o=[];if(r>0)o.push(i-n);if(r<n-1)o.push(i+n);if(c>0)o.push(i-1);if(c<n-1)o.push(i+1);return o}
+function nb8(n,i){const r=Math.floor(i/n),c=i%n,o=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const y=r+dr,x=c+dc;if(y>=0&&y<n&&x>=0&&x<n)o.push(y*n+x)}return o}
+function simulate(n,ter,place){
+  const N2=n*n,lit=new Uint8Array(N2),viaIce=new Uint8Array(N2),wet=new Uint8Array(N2);let usedIce=false;
+  const blocks=i=>ter[i]===ROCK||place.get(i)==='earth';
+  for(const [i,t] of place)if(t==='sun'){lit[i]=1;
+    for(let [dr,dc] of [[-1,0],[1,0],[0,-1],[0,1]]){let r=Math.floor(i/n),c=i%n,bent=false;
+      for(let k=0;k<4*N2;k++){r+=dr;c+=dc;if(r<0||r>=n||c<0||c>=n)break;const j=r*n+c;if(blocks(j))break;
+        lit[j]=1;if(bent)viaIce[j]=1;
+        if(ter[j]===ICEA){[dr,dc]=[-dc,-dr];bent=true;usedIce=true}else if(ter[j]===ICEB){[dr,dc]=[dc,dr];bent=true;usedIce=true}}}}
+  for(let i=0;i<N2;i++){const p=place.get(i);
+    if(p==='rain'){wet[i]=1;for(const j of nb4(n,i))if(ter[j]!==ROCK)wet[j]=1}
+    if(ter[i]===SEA||p==='sea')for(const j of nb8(n,i))if(ter[j]!==ROCK)wet[j]=1}
+  const res=Array(N2).fill(null);let litWood=false,scared=0;
+  for(let i=0;i<N2;i++){const t=ter[i],p=place.get(i);
+    if(t===BARE&&(!p||p==='rain'))res[i]=lit[i]&&wet[i]?'forest':lit[i]?'desert':wet[i]?'mud':null;
+    else if(t===WOOD&&lit[i]){if(wet[i])litWood=true;else res[i]='fire'}
+    else if(t===NEST&&lit[i]){res[i]='scare';scared++}}
+  const fin=[...res],waves=[];let front=res.map((v,i)=>v==='forest'?i:-1).filter(i=>i>=0);
+  while(front.length){const nx=[];for(const i of front)for(const j of nb4(n,i))if(fin[j]==='mud'){fin[j]='forest';nx.push(j)}if(nx.length)waves.push(nx);front=nx}
+  const burns=[];front=fin.map((v,i)=>v==='fire'?i:-1).filter(i=>i>=0);
+  while(front.length){const nx=[];for(const i of front)for(const j of nb4(n,i))if(fin[j]==='forest'){fin[j]='ash';nx.push(j)}if(nx.length)burns.push(nx);front=nx}
+  return {lit,wet,res,waves,burns,fin,viaIce,usedIce,litWood,scared,
+    desert:fin.filter(v=>v==='desert').length,fire:fin.filter(v=>v==='fire').length,ash:fin.filter(v=>v==='ash').length};
+}
+function judge(G,place){const S=simulate(G.n,G.ter,place);
+  const miss=[...G.tgt].filter(i=>S.fin[i]!=='forest').length;
+  return {ok:!miss&&!S.desert&&!S.fire&&!S.scared,miss,S}}
+
+// ---------- generator ----------
+// spec: n, rock, sea (bay length), ice, wood, nest, tools {type:[min,max]}, tgt, spread, need:[...]
+function generate(spec,seed){
+  const R=rng(parseInt(seed,36)),n=spec.n,N2=n*n;
+  for(let tries=0;tries<40000;tries++){
+    const ter=new Uint8Array(N2);
+    if(spec.sea){const side=R.int(0,3),edge=[];for(let k=0;k<n;k++)edge.push(side===0?k:side===1?(n-1)*n+k:side===2?k*n:k*n+n-1);
+      const s0=R.int(0,n-spec.sea);for(let k=0;k<spec.sea;k++)ter[edge[s0+k]]=SEA}
+    const free=R.shuf([...Array(N2).keys()].filter(i=>!ter[i]));
+    const put=(k,t)=>{for(;k>0;k--)ter[free.pop()]=typeof t==='function'?t():t};
+    put(R.int(...spec.rock),ROCK);put(spec.ice||0,()=>R.f()<.5?ICEA:ICEB);put(spec.wood||0,WOOD);put(spec.nest||0,NEST);
+    const bare=free.filter(i=>ter[i]===BARE);const place=new Map();
+    for(const t of ['sun','rain','sea']){const r=spec.tools[t];if(!r)continue;for(let k=R.int(...r);k>0;k--)place.set(bare.pop(),t)}
+    // mountains are placed where they fix the most trouble (deserts, fires, frightened nests)
+    if(spec.tools.earth){const bad=s=>s.desert+s.fire+s.scared;
+      for(let k=R.int(...spec.tools.earth);k>0;k--){let S0=simulate(n,ter,place),bestI=-1,bestV=bad(S0);if(!bestV)break;
+        for(const i of R.shuf(bare.filter(i=>S0.lit[i]&&!place.has(i)))){place.set(i,'earth');const v=bad(simulate(n,ter,place));place.delete(i);if(v<bestV){bestV=v;bestI=i}}
+        if(bestI<0)break;place.set(bestI,'earth');bare.splice(bare.indexOf(bestI),1)}}
+    const S=simulate(n,ter,place);
+    if(S.desert||S.fire||S.scared)continue;
+    const need=spec.need||[];
+    if(need.includes('ice')&&!S.viaIce.some((v,i)=>v&&S.fin[i]==='forest'))continue;
+    if(need.includes('wood')&&!S.litWood)continue;
+    if(need.includes('nest')&&!nestMatters(n,ter,place))continue;
+    const spreadSet=new Set(S.waves.flat()),iceSet=new Set([...S.viaIce.keys()].filter(i=>S.viaIce[i]&&S.fin[i]==='forest'));
+    const forests=S.fin.map((v,i)=>v==='forest'?i:-1).filter(i=>i>=0);
+    if(forests.length<spec.tgt+1)continue;
+    if(spec.spread&&!spreadSet.size)continue;
+    const order=[...R.shuf([...iceSet]),...R.shuf([...spreadSet].filter(i=>!iceSet.has(i))),...R.shuf(forests.filter(i=>!iceSet.has(i)&&!spreadSet.has(i)))];
+    const tgt=new Set(order.slice(0,spec.tgt));
+    const G={n,ter,tgt};
+    if(judge(G,new Map()).ok)continue;
+    // every placed mountain and sea must matter: without it the plan fails
+    if(need.includes('earth')||need.includes('sea')){let ok=true;
+      for(const [i,t] of place)if((t==='earth'&&need.includes('earth'))||(t==='sea'&&need.includes('sea'))){const p2=new Map(place);p2.delete(i);if(judge(G,p2).ok){ok=false;break}}
+      if(!ok)continue}
+    const inv={};for(const t of TOOLS)inv[t]=[...place.values()].filter(x=>x===t).length;
+    return {n,ter,tgt,sol:place,inv,seed};
+  }
+  return null;
+}
+function nestMatters(n,ter,place){ // some light would reach a nest if a mountain were removed, or a nest sits beside lit land
+  for(const [i,t] of place)if(t==='earth'){const p2=new Map(place);p2.delete(i);if(simulate(n,ter,p2).scared)return true}
+  return false}
+
+// ---------- learning path ----------
+const B={sun:[1,1],rain:[1,2]};
+const PATH=[
+ {name:'第一片森林',intro:'太陽照亮整行整列，雨濕潤十字形的五格。<b>有光又有水</b>的荒地會長成森林。',spec:{n:5,rock:[2,3],sea:0,tools:{sun:[1,1],rain:[1,1]},tgt:2},seed:'a1'},
+ {name:'別曬成沙漠',intro:'被照到卻沒有水的荒地會變成沙漠。這次陽光照得比較廣，雨要放在對的地方。',spec:{n:5,rock:[1,2],sea:0,tools:{sun:[1,1],rain:[2,2]},tgt:2},seed:'a2'},
+ {name:'海邊的濕氣',intro:'<b>海洋會濕潤周圍八格</b>，比雨的範圍大。善用海邊的濕氣，可以少用一些雨。',spec:{n:5,rock:[2,3],sea:3,tools:{sun:[1,1],rain:[1,1]},tgt:2},seed:'a3'},
+ {name:'森林會擴散',intro:'只有水沒有光的地方會變成泥土，<b>森林會一路長進相連的泥土</b>。目標在光照不到的地方。',spec:{n:6,rock:[3,4],sea:3,tools:{sun:[1,1],rain:[2,3]},tgt:3,spread:true},seed:'a4'},
+ {name:'大地擋光',intro:'新工具<b>大地</b>：放下會隆起成山，擋住太陽的光。不想被照到的地方，就用山擋起來。',spec:{n:6,rock:[2,3],sea:2,tools:{sun:[1,1],rain:[1,2],earth:[1,1]},tgt:2,need:['earth']},seed:'a5'},
+ {name:'兩座山',intro:'這次有兩個太陽，光線交錯。兩座山都要放在關鍵的位置。',spec:{n:6,rock:[2,3],sea:2,tools:{sun:[2,2],rain:[2,2],earth:[2,2]},tgt:3,need:['earth']},seed:'a6'},
+ {name:'自己造海',intro:'新工具<b>海洋</b>：可以放在荒地上，濕潤周圍八格。海洋那一格本身不會長森林。',spec:{n:6,rock:[3,4],sea:0,tools:{sun:[1,2],rain:[0,1],sea:[1,1]},tgt:3,need:['sea']},seed:'a7'},
+ {name:'冰晶折光',intro:'新地形<b>冰晶</b>：光照到冰晶會轉 90 度，方向跟著斜線走。目標要靠折過來的光才照得到。',spec:{n:6,rock:[2,3],sea:2,ice:2,tools:{sun:[1,1],rain:[1,2]},tgt:2,need:['ice']},seed:'a8'},
+ {name:'光的迷宮',intro:'三塊冰晶把光線折來折去。先在腦中畫出光的路線再放雨。',spec:{n:7,rock:[3,4],sea:2,ice:3,tools:{sun:[1,2],rain:[2,3]},tgt:3,need:['ice']},seed:'a9'},
+ {name:'枯木會起火',intro:'新地形<b>枯木</b>：被太陽照到又是乾的，就會起火，還會一路燒掉相連的森林。照得到的枯木要先弄濕。',spec:{n:6,rock:[2,3],sea:2,wood:2,tools:{sun:[1,1],rain:[2,2]},tgt:2,need:['wood']},seed:'a10'},
+ {name:'動物的棲地',intro:'新地形<b>棲地</b>：動物住的地方不能被陽光照到。用山替牠們擋光。',spec:{n:6,rock:[2,3],sea:2,nest:2,tools:{sun:[1,2],rain:[1,2],earth:[1,1]},tgt:2,need:['nest','earth']},seed:'a11'},
+ {name:'綜合：海岸',intro:'海洋、大地和冰晶都會用到。',spec:{n:7,rock:[3,4],sea:3,ice:2,tools:{sun:[2,2],rain:[1,2],earth:[1,1],sea:[0,1]},tgt:3,need:['ice','earth']},seed:'a12'},
+ {name:'綜合：乾林',intro:'枯木和棲地同時出現，光要照對地方，也要避開該避開的地方。',spec:{n:7,rock:[3,4],sea:2,wood:2,nest:1,tools:{sun:[2,2],rain:[2,3],earth:[1,1]},tgt:3,need:['wood']},seed:'a13'},
+ {name:'畢業考',intro:'所有規則都上場，至少一個目標要靠森林擴散。',spec:{n:7,rock:[3,5],sea:3,ice:2,wood:1,nest:1,tools:{sun:[2,3],rain:[2,3],earth:[1,1],sea:[0,1]},tgt:4,spread:true,need:['ice']},seed:'a14'}
+];
+const RANDOM={
+  l:()=>({n:5,rock:[2,3],sea:R0.int(0,3),tools:{sun:[1,1],rain:[1,2]},tgt:2}),
+  m:()=>{const k=R0.pick(['earth','sea','ice','wood']);return {n:6,rock:[2,4],sea:R0.int(2,3),ice:k==='ice'?2:0,wood:k==='wood'?2:0,
+    tools:{sun:[1,2],rain:[1,3],earth:k==='earth'?[1,1]:null,sea:k==='sea'?[1,1]:null},tgt:3,need:[k]}},
+  h:()=>{const ks=R0.shuf(['earth','sea','ice','wood','nest']).slice(0,2);if(ks.includes('nest')&&!ks.includes('earth'))ks[ks.indexOf('nest')]='earth';if(ks.includes('ice')&&ks.includes('wood'))ks[ks.indexOf('wood')]='earth';
+    return {n:7,rock:[3,5],sea:R0.int(2,3),ice:ks.includes('ice')?2:0,wood:ks.includes('wood')?2:0,nest:ks.includes('nest')?1:0,
+    tools:{sun:[2,3],rain:[2,3],earth:ks.includes('earth')||ks.includes('nest')?[1,2]:null,sea:ks.includes('sea')?[1,1]:null},tgt:3,spread:true,need:ks}}
+};
+const R0=rng(Date.now()>>>0);
+const PATHGEN={};
+
+// ---------- game ----------
+const $=id=>document.getElementById(id);
+let mode='path',lvIdx=0,G=null,place=new Map(),tool='sun',view=null,running=false,tries=0,hl=-1,timer=null,solved=false;
+let best={};try{best=JSON.parse(localStorage.getItem('five-eco-best')||'{}');mode=localStorage.getItem('five-eco-mode')||'path';lvIdx=+(localStorage.getItem('five-eco-lv')||0)}catch(e){}
+const saveAll=()=>{try{localStorage.setItem('five-eco-best',JSON.stringify(best));localStorage.setItem('five-eco-mode',mode);localStorage.setItem('five-eco-lv',lvIdx)}catch(e){}};
+function load(){
+  stop();view=null;place=new Map();tries=0;hl=-1;solved=false;msg('');
+  if(mode==='path'){const L=PATH[lvIdx];if(!PATHGEN[lvIdx])for(let k=0;k<12&&!PATHGEN[lvIdx];k++)PATHGEN[lvIdx]=generate(L.spec,L.seed+k);G=PATHGEN[lvIdx]}
+  else{G=null;for(let k=0;k<8&&!G;k++)G=generate(RANDOM[mode](),newSeed())}
+  tool=TOOLS.find(t=>G.inv[t])||'sun';saveAll();draw();
+}
+function stop(){clearTimeout(timer);running=false}
+function msg(t,c=''){$('msg').textContent=t;$('msg').className='msg '+c}
+const left=t=>G.inv[t]-[...place.values()].filter(x=>x===t).length;
+const starsOf=t=>t<=1?3:t<=3?2:1;
+const starTxt=k=>'★'.repeat(k)+'☆'.repeat(3-k);
+function present(){const s=new Set(G.ter);return {sea:s.has(SEA)||G.inv.sea>0,ice:s.has(ICEA)||s.has(ICEB),wood:s.has(WOOD),nest:s.has(NEST),earth:G.inv.earth>0,rock:s.has(ROCK)}}
+function draw(){
+  const {n,ter,tgt}=G,P=present();
+  $('modes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+  if(mode==='path'){const L=PATH[lvIdx];$('title').textContent=`${lvIdx+1}. ${L.name}`;$('intro').innerHTML=L.intro;$('meta').textContent=`已嘗試 ${tries} 次`}
+  else{$('title').textContent=`隨機・${{l:'初階',m:'中階',h:'高階'}[mode]}・${tgt.size} 個目標`;$('intro').innerHTML='';$('meta').textContent=`地號 ${G.seed}・已嘗試 ${tries} 次`}
+  $('intro').hidden=mode!=='path';
+  let h='';
+  for(let i=0;i<n*n;i++){
+    const t=ter[i],p=place.get(i),cls=['c'];let inner='';
+    cls.push(t===SEA?'sea':t===ROCK?'rock':isIce(t)?'ice'+(t===ICEB?' b':''):t===WOOD?'wood':t===NEST?'nest':'bare');
+    if(p==='sea')cls.push('placed-sea');
+    if(view&&view.ph>=1&&view.S.lit[i]&&(t===BARE||t===WOOD||t===NEST)&&p!=='sea')cls.push('lit');
+    if(t===WOOD)inner+='<span class="mark">枯</span>';
+    if(t===NEST&&!(view&&view.ph>=3&&view.cur[i]==='scare'))inner+='<span class="mark">棲</span>';
+    if(p)inner+=tok(p);
+    else if(view&&view.ph>=3){const v=view.cur[i];
+      if(v==='scare'){inner+='<span class="mark" style="color:var(--warn)">棲</span>';cls.push('bad')}
+      else if(v){inner+=tok(v,'res '+(view.fresh.has(i)?'wave':''));if(v==='desert'||v==='fire')cls.push('bad')}}
+    if(view&&view.ph>=2&&view.S.wet[i]&&t!==SEA&&t!==ROCK&&p!=='sea')inner+='<i class="drop"></i>';
+    if(tgt.has(i)){cls.push('tgt');if(view&&view.ph>=3&&view.cur[i]==='forest')cls.push('met');inner+='<i class="ring"></i>'}
+    if(cls.includes('bad'))inner+='<i class="ring2"></i>';
+    if(i===hl)cls.push('hl');
+    const lab=t===SEA?'海洋':t===ROCK?'岩石':isIce(t)?'冰晶':t===WOOD?'枯木':t===NEST?'棲地':`荒地${p?'，放了'+E[p].n:''}${tgt.has(i)?'，目標格':''}`;
+    h+=`<button class="${cls.join(' ')}" data-i="${i}" aria-label="第 ${Math.floor(i/n)+1} 行第 ${i%n+1} 格：${lab}" ${t!==BARE||view?'tabindex="-1"':''}>${inner}</button>`}
+  $('stage').innerHTML=`<div class="plot" style="--n:${n}">${h}</div>`;
+  $('tools').innerHTML=TOOLS.filter(t=>G.inv[t]).map(t=>`<button class="tool" data-tool="${t}" aria-pressed="${tool===t}" ${view?'disabled':''}>${tok(t)}<span>${E[t].n}</span><b>× ${left(t)}</b></button>`).join('');
+  const ph=['照光','濕潤','變化','森林擴散'];if(view&&view.S.burns.length)ph.push('火勢');
+  $('phase').innerHTML=ph.map((p,k)=>`<span class="${view&&view.ph===k+1?'on':''}">${k+1} ${p}</span>`).join('');
+  $('runBtn').hidden=!!view;$('backBtn').hidden=!view;$('backBtn').disabled=running;
+  $('nextBtn').hidden=!(solved&&!running&&mode==='path'&&lvIdx<PATH.length-1);
+  $('hintBtn').disabled=!!view;$('clearBtn').disabled=!!view;$('newBtn').hidden=mode==='path';
+  // side panel
+  $('pathBox').hidden=mode!=='path';
+  if(mode==='path'){const done=PATH.filter((_,k)=>best[k]).length,st=PATH.reduce((a,_,k)=>a+(best[k]||0),0);
+    $('pathProg').textContent=`已完成 ${done} / ${PATH.length} 關，共 ${st} 顆星。`;
+    $('lvs').innerHTML=PATH.map((L,k)=>`<button class="lv" data-lv="${k}" aria-current="${k===lvIdx}" aria-label="第 ${k+1} 關 ${L.name}${best[k]?`，${best[k]} 顆星`:''}">${k+1}<small>${best[k]?'★'.repeat(best[k]):''}</small></button>`).join('')}
+  const sw=(bg,inner='',extra='')=>`<span class="sw" style="background:${bg};${extra}">${inner}</span>`;
+  const lg=[[sw('var(--bare)'),'<b>荒地</b>：可以放東西，季末依光和水變化'],[sw('var(--wall)'),'<b>岩石</b>：擋光，不能放東西']];
+  if(P.sea)lg.push([sw('var(--water)','<b style="color:var(--water2)">海</b>'),'<b>海洋</b>：濕潤周圍八格，光可以穿過']);
+  if(P.ice)lg.push([sw('var(--ice)','<b style="color:var(--ice2);font-size:22px">╱</b>'),'<b>冰晶</b>：光碰到會沿著斜線轉 90 度']);
+  if(P.wood)lg.push([sw('var(--bare)','<b style="color:#8A7357">枯</b>'),'<b>枯木</b>：被照到又是乾的會起火，燒掉相連的森林']);
+  if(P.nest)lg.push([sw('var(--bare)','<b style="color:var(--clash)">棲</b>','outline:2px dotted var(--clash);outline-offset:-4px'),'<b>棲地</b>：不能被陽光照到']);
+  TOOLS.filter(t=>G.inv[t]).forEach(t=>lg.push([sw('transparent',tok(t)),{sun:'<b>太陽</b>：照亮整行整列，碰到岩石或山才停',rain:'<b>雨</b>：濕潤自己和上下左右',earth:'<b>大地</b>：在這格隆起成山，擋住光',sea:'<b>海洋</b>：放下後濕潤周圍八格，這格本身不長森林'}[t]]));
+  $('legend').innerHTML=lg.map(([a,b])=>a+`<span>${b}</span>`).join('');
+  $('rules').innerHTML=`<li><b>照光</b>：太陽照亮整行整列${P.ice?'，碰到冰晶會轉彎':''}。</li><li><b>濕潤</b>：雨濕潤十字五格${P.sea?'，海洋濕潤周圍八格':''}。</li>
+    <li><b>變化</b>：有光有水 → 森林；有光沒水 → 沙漠；沒光有水 → 泥土。</li><li><b>森林擴散</b>：森林長進相連的泥土。</li>${P.wood?'<li><b>火勢</b>：起火的枯木會燒掉相連的森林。</li>':''}`;
+  $('goals').innerHTML=`<li>每個虛線圈都要變成森林。</li><li>不能有任何沙漠。</li>${P.wood?'<li>不能有枯木起火。</li>':''}${P.nest?'<li>棲地不能被照到。</li>':''}`;
+}
+function run(){
+  if(view||running)return;tries++;running=true;
+  const S=simulate(G.n,G.ter,place);view={S,ph:0,cur:Array(G.n*G.n).fill(null),fresh:new Set()};hl=-1;msg('');
+  const seq=[()=>{view.ph=1},()=>{view.ph=2},()=>{view.ph=3;view.cur=[...S.res];view.fresh=new Set(S.res.map((v,i)=>v?i:-1).filter(i=>i>=0))},
+    ...S.waves.map(w=>()=>{view.ph=4;w.forEach(i=>view.cur[i]='forest');view.fresh=new Set(w)}),
+    ...S.burns.map(w=>()=>{view.ph=5;w.forEach(i=>view.cur[i]='ash');view.fresh=new Set(w)})];
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let k=0;const tick=()=>{seq[k++]();draw();if(k<seq.length)timer=setTimeout(tick,reduce?120:k<3?650:420);else finish()};tick();
+}
+function finish(){running=false;view.fresh=new Set();
+  const j=judge(G,place),S=j.S;
+  if(j.ok){solved=true;const s=starsOf(tries);
+    if(mode==='path'){best[lvIdx]=Math.max(best[lvIdx]||0,s);saveAll()}
+    msg(`荒地復育成功！${starTxt(s)}　試了 ${tries} 次。${mode==='path'&&lvIdx===PATH.length-1?'學習路線全部完成了！':''}`,'good')}
+  else msg([S.desert?`${S.desert} 格被曬成沙漠`:'',S.fire?`${S.fire} 塊枯木起火${S.ash?`，燒掉了 ${S.ash} 格森林`:''}`:'',S.scared?`${S.scared} 個棲地被照到`:'',j.miss?`還有 ${j.miss} 個目標沒長出森林`:''].filter(Boolean).join('，')+'。按「回到佈置」調整。','bad');
+  draw();
+}
+$('stage').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b||view)return;const i=+b.dataset.i;if(G.ter[i]!==BARE)return;hl=-1;
+  if(place.has(i))place.delete(i);else if(left(tool)>0)place.set(i,tool);else{msg(`${E[tool].n}已經用完了。點一個已放的${E[tool].n}可以收回。`,'bad');return}
+  msg('');draw()});
+$('tools').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(b&&!view){tool=b.dataset.tool;draw()}});
+$('runBtn').addEventListener('click',run);
+$('backBtn').addEventListener('click',()=>{stop();view=null;msg('');draw()});
+$('nextBtn').addEventListener('click',()=>{lvIdx++;load()});
+$('clearBtn').addEventListener('click',()=>{place=new Map();hl=-1;msg('');draw()});
+$('newBtn').addEventListener('click',load);
+$('lvs').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(b){lvIdx=+b.dataset.lv;load()}});
+$('hintBtn').addEventListener('click',()=>{
+  const want=[...G.sol].find(([i,t])=>place.get(i)!==t);if(!want){msg('現在的佈置就是一組解法，按「開始循環」看看。');return}
+  const [i,t]=want;place.delete(i);
+  if(left(t)<=0){const wrong=[...place].find(([j,u])=>u===t&&G.sol.get(j)!==t);if(wrong)place.delete(wrong[0])}
+  place.set(i,t);hl=i;msg(`在發亮的格子放了${E[t].n}。`);draw()});
+$('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;load()});
+
+if(!(lvIdx>=0&&lvIdx<PATH.length))lvIdx=0;
+load();
+}
+</script>
+</body>
+</html>

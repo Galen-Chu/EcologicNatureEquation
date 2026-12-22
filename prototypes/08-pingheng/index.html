@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>五元平衡</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* VOICE: an old natural-philosophy notebook, the 五元 family
+   IDEA: a magic square drawn on graph paper, each line weighed for balance
+   PICTURE: the square itself, large, with balance marks along its edges
+   COLOUR and TYPE: misty green ground, element colours lead, violet marks the cell in hand; WenKai titles, Noto Sans TC text
+   LAYOUT: mode tabs on top, square left, rules right; stacks below 860px */
+:root{color-scheme:light dark;
+  --bg:light-dark(#EAF1EE,#0F1715);--surface:light-dark(#FFFFFF,#17221F);--sunk:light-dark(#F3F7F5,#121C19);
+  --ink:light-dark(#1B2925,#E3EDE9);--muted:light-dark(#5A6B66,#93A6A0);--line:light-dark(#C9D6D1,#2F3E39);
+  --accent:light-dark(#2C7A67,#5CC2A6);--soft:light-dark(#D7ECE5,#1E3A32);--warn:light-dark(#B4432C,#F08A70);
+  --clash:light-dark(#7A5BA8,#B59BE0);
+  --display:"LXGW WenKai TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);overflow-x:clip;
+  padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(40px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px}
+h1{font-family:var(--display);font-size:clamp(32px,6vw,44px);line-height:1.05;margin:0;letter-spacing:.04em}
+.sub{margin:4px 0 0;color:var(--muted)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{font:inherit;font-size:15px;min-height:44px;padding:6px 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+.tab[aria-current=page]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.qhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.qhead h2{font-family:var(--display);font-size:26px;margin:0}
+.qhead span{color:var(--muted);font-size:14px}
+.stage{background:var(--sunk);border-radius:12px;padding:clamp(10px,3vw,22px)}
+.seg{display:flex;background:var(--sunk);border-radius:12px;padding:3px;gap:2px;width:max-content;max-width:100%;flex-wrap:wrap}
+.seg button{font:inherit;font-size:15px;min-height:40px;padding:6px 14px;border:0;border-radius:9px;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--surface)}
+.tok{border-radius:50%;display:grid;place-items:center;flex:none;font-family:var(--display);font-weight:700;line-height:1;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),inset 0 -3px 0 rgba(0,0,0,.12)}
+#below{display:flex;flex-direction:column;gap:10px}
+.label{font-size:13px;color:var(--muted);margin:0}
+.msg{min-height:1.6em;margin:0;text-align:center;color:var(--muted)}
+.msg.bad{color:var(--warn)}.msg.good{color:var(--accent);font-weight:500}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-size:15px;min-height:44px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 16px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.btn:disabled{opacity:.45;cursor:default}
+#rules{display:flex;flex-direction:column;gap:10px}
+aside h3{font-family:var(--display);font-size:20px;margin:0}
+aside p,aside li{margin:0;color:var(--muted);font-size:15px}
+aside ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+:is(.tab,.btn,.seg button,.sq,.tray button,.pal button):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* balance square */
+.bal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 2.4rem;gap:8px;width:min(100%,440px);margin:0 auto;align-items:center}
+.sq{all:unset;position:relative;aspect-ratio:1;border-radius:12px;background:var(--surface);border:2px dashed var(--muted);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4%;cursor:pointer;container-type:inline-size}
+.sq.full{border:1px solid var(--line)}
+.sq.lock{cursor:default;background:var(--soft);border:1px solid transparent}
+.sq.hl{box-shadow:0 0 0 4px var(--accent)}
+.sq .tok{width:52cqi;height:52cqi;font-size:25cqi}
+.sq small{font:700 13cqi/1 var(--display);color:var(--muted);letter-spacing:.08em}
+.ind{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;padding:5px;border-radius:999px;border:1.5px solid transparent}
+.ind i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--line);display:block}
+.ind.v{flex-direction:column;align-items:center}
+.ind.ok{border-color:var(--accent);background:var(--soft)}
+.ind.over{border-color:var(--warn)}
+.ind.over i.dup{box-shadow:0 0 0 2px var(--warn)}
+.tray{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:56px}
+.tray button{all:unset;cursor:pointer;border-radius:12px;padding:4px 4px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid transparent}
+.tray button .tok{width:44px;height:44px;font-size:20px}
+.tray button small{font:700 12px/1 var(--display);color:var(--muted)}
+.tray button.sel{border-color:var(--accent);background:var(--soft)}
+
+/* euler square */
+.eu{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;width:min(100%,460px);margin:0 auto}
+.eu .sq{border:1px solid var(--line);gap:6%}
+.eu .sq.empty .tok{opacity:0}
+.eu .sq.sel{box-shadow:0 0 0 3px var(--clash);z-index:1}
+.eu .sq.bad{background:color-mix(in srgb,var(--warn) 16%,var(--surface));border-color:var(--warn)}
+.eu .sq .tok{width:50cqi;height:50cqi;font-size:25cqi}
+.eu .sq .tok.ghost{background:transparent!important;box-shadow:inset 0 0 0 2px var(--line)}
+.pips{display:flex;gap:5cqi;height:10cqi;align-items:center}
+.pips i{width:9cqi;height:9cqi;border-radius:50%;background:var(--ink);display:block}
+.pips.ghost i{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line)}
+.sq .given{font-weight:700}
+.sq.lockE .tok,.sq.lockL .pips{filter:none}
+.sq .lk{position:absolute;top:5cqi;left:6cqi;width:9cqi;height:9cqi;border-radius:50%;background:var(--muted);opacity:.5}
+.pal{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pal button{font:inherit;min-width:48px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:4px 8px}
+.pal button .tok{width:36px;height:36px;font-size:17px}
+.pal button[aria-pressed=true]{border-color:var(--clash);box-shadow:0 0 0 2px var(--clash)}
+.pal .dots{display:flex;gap:4px}.pal .dots i{width:8px;height:8px;border-radius:50%;background:var(--ink);display:block}
+.nums{display:grid;gap:4px;width:min(100%,360px);margin:0 auto;font-variant-numeric:tabular-nums}
+.nums span{display:grid;place-items:center;min-height:40px;border-radius:8px;background:var(--surface);font:700 18px var(--display)}
+.nums .sum{background:transparent;color:var(--accent);font-size:15px}
+.reveal{background:var(--soft);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.reveal p{margin:0}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>五元平衡</h1>
+      <p class="sub">把元素拆成基本成分，讓每一行、每一列都剛好有五種基本元素各一個。每一陣都是隨機生成的。</p>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="玩法" hidden></nav>
+  </header>
+  <div class="grid">
+    <main class="panel">
+      <div class="qhead"><h2 id="mTitle"></h2><span id="mMeta"></span></div>
+      <div class="stage" id="stage"></div>
+      <div id="below"></div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+      <div class="actions">
+        <button class="btn" id="hintBtn">提示一格</button>
+        <button class="btn" id="clearBtn">清空重排</button>
+        <button class="btn primary" id="newBtn">換一陣</button>
+      </div>
+    </main>
+    <aside class="panel">
+      <div class="seg" id="tiers" role="group" aria-label="難度">
+        <button data-t="l">初階</button><button data-t="m">中階</button><button data-t="h">高階</button>
+      </div>
+      <div id="rules"></div>
+    </aside>
+  </div>
+</div>
+
+<script>
+{
+const E={
+  sun:{n:'太陽',g:'日',c:'#F2B33D',f:'#3A2600'},rain:{n:'雨',g:'雨',c:'#4C8FD6',f:'#fff'},
+  forest:{n:'森林',g:'林',c:'#3B8F55',f:'#fff'},earth:{n:'大地',g:'土',c:'#946A42',f:'#fff'},
+  sea:{n:'海洋',g:'海',c:'#1E6A86',f:'#fff'},cloud:{n:'雲',g:'雲',c:'#C9D6E0',f:'#24323C'},
+  rainbow:{n:'彩虹',g:'虹',c:'linear-gradient(135deg,#F07A6A,#F2C14E,#6CC08B,#5A9BE0,#9B6BD6)',f:'#fff'},
+  mud:{n:'泥土',g:'泥',c:'#6E4B32',f:'#fff'},mountain:{n:'山',g:'山',c:'#6F7F78',f:'#fff'},
+  flower:{n:'花',g:'花',c:'#E07AA5',f:'#fff'},desert:{n:'沙漠',g:'漠',c:'#DDB377',f:'#3D2A10'},
+  island:{n:'島嶼',g:'島',c:'#4FA89A',f:'#fff'},mushroom:{n:'蘑菇',g:'菇',c:'#B5543F',f:'#fff'},
+  thunder:{n:'雷',g:'雷',c:'#5B5F9E',f:'#fff'},snow:{n:'雪',g:'雪',c:'#F1F6F9',f:'#2B3A44'},
+  garden:{n:'花園',g:'園',c:'#7DB65A',f:'#fff'}
+};
+const CYC=['sun','sea','rain','earth','forest'];
+const COMP={sun:['sun'],sea:['sea'],rain:['rain'],earth:['earth'],forest:['forest'],
+  cloud:['sun','sea'],rainbow:['sun','rain'],mud:['rain','earth'],mountain:['forest','earth'],flower:['sun','forest'],
+  desert:['sun','earth'],island:['sea','earth'],mushroom:['rain','forest'],thunder:['sun','sea','rain'],
+  snow:['sun','sea','forest','earth'],garden:['sun','rain','earth','forest']};
+const ITEMS=Object.keys(COMP);
+const N=id=>E[id].n;
+const tok=(id,cls='')=>`<span class="tok ${cls}" style="background:${E[id].c};color:${E[id].f}">${E[id].g}</span>`;
+const compG=id=>COMP[id].length>1?COMP[id].map(b=>E[b].g).join(''):'';
+function rng(seed){let a=seed>>>0;const f=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  return {f,int:(lo,hi)=>lo+Math.floor(f()*(hi-lo+1)),pick:a=>a[Math.floor(f()*a.length)],
+    shuf:a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(f()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}}}
+const newSeed=()=>(Math.random()*4294967296>>>0).toString(36);
+const TIER={l:'初階',m:'中階',h:'高階'};
+
+// ---------- mode 1: balance square ----------
+const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8]];
+const lineInfo=cells=>{const c={};cells.forEach(id=>id&&COMP[id].forEach(b=>c[b]=(c[b]||0)+1));
+  const over=CYC.some(b=>c[b]>1),full=cells.every(Boolean)&&CYC.every(b=>c[b]===1);return{c,over,full}};
+const partialOk=g=>LINES.every(l=>{const v=l.map(i=>g[i]),x=lineInfo(v);return !x.over&&(v.some(y=>!y)||x.full)});
+const SOLS=[];(function go(g,i){if(i===9){SOLS.push([...g]);return}for(const it of ITEMS){g[i]=it;if(partialOk(g))go(g,i+1)}g[i]=null})(Array(9).fill(null),0);
+function countFill(g,tray,limit=2){ // fill empty cells of g from tray multiset
+  const empty=g.map((v,i)=>v?-1:i).filter(i=>i>=0),cnt={};tray.forEach(x=>cnt[x]=(cnt[x]||0)+1);let n=0;const w=[...g];
+  (function go(k){if(n>=limit)return;if(k===empty.length){n++;return}const i=empty[k];
+    for(const it in cnt)if(cnt[it]){cnt[it]--;w[i]=it;if(partialOk(w))go(k+1);w[i]=null;cnt[it]++}})(0);
+  return n;
+}
+const BAL={
+  id:'balance',name:'五元平衡',
+  intro:'把元素拆成基本成分後，每一行、每一列都要剛好有太陽、海洋、雨、大地、森林各一個。',
+  gen(t,seed){
+    const R=rng(parseInt(seed,36)),sol=R.pick(SOLS);
+    const clues={l:5,m:3,h:2}[t],decoys={l:0,m:2,h:3}[t];
+    const lock=Array(9).fill(false);R.shuf([...Array(9).keys()]).slice(0,clues).forEach(i=>lock[i]=true);
+    const extra=Array.from({length:decoys},()=>R.pick(ITEMS));
+    const gridOf=()=>sol.map((v,i)=>lock[i]?v:null),trayOf=()=>[...sol.filter((_,i)=>!lock[i]),...extra];
+    while(countFill(gridOf(),trayOf())>1){const f=R.shuf(lock.map((v,i)=>v?-1:i).filter(i=>i>=0));lock[f[0]]=true}
+    if(t==='h')for(const i of R.shuf([...Array(9).keys()])){if(!lock[i]||lock.filter(Boolean).length<=1)continue;lock[i]=false;if(countFill(gridOf(),trayOf())>1)lock[i]=true}
+    return {P:{nodes:gridOf(),lock,tray:R.shuf(trayOf()),sel:null,sol,hl:null},spare:extra.length};
+  },
+  render(S){
+    const g=S.P.nodes,cell=i=>{const v=g[i];return `<button class="sq ${v?'full':''} ${S.P.lock[i]?'lock':''} ${S.P.hl===i?'hl':''}" data-node="${i}" aria-label="第 ${Math.floor(i/3)+1} 行第 ${i%3+1} 格${v?'：'+N(v):'：空'}${S.P.lock[i]?'（固定）':''}">${v?tok(v)+`<small>${compG(v)||'&nbsp;'}</small>`:''}</button>`};
+    const ind=(l,v)=>{const x=lineInfo(l.map(i=>g[i]));return `<div class="ind ${v?'v':''} ${x.full?'ok':x.over?'over':''}" aria-label="${x.full?'平衡':x.over?'有重複的成分':'尚未平衡'}">${CYC.map(b=>`<i class="${x.c[b]>1?'dup':''}" style="${x.c[b]?`background:${E[b].c};border-color:${E[b].c}`:''}"></i>`).join('')}</div>`};
+    let h='';for(let r=0;r<3;r++){for(let c=0;c<3;c++)h+=cell(r*3+c);h+=ind(LINES[r],true)}
+    for(let c=0;c<3;c++)h+=ind(LINES[3+c],false);
+    return `<div class="bal">${h}<span></span></div>`;
+  },
+  below:S=>`<p class="label">手上的元素：先點一個，再點空格。點格子裡的元素可以拿回來。小字是它的成分。${S.spare?`其中有 ${S.spare} 個用不到。`:''}</p>
+    <div class="tray">${S.P.tray.map((id,i)=>id?`<button class="${S.P.sel===i?'sel':''}" data-tray="${i}" aria-label="${N(id)}">${tok(id)}<small>${compG(id)||N(id)}</small></button>`:'').join('')}</div>`,
+  click(S,e){const P=S.P;P.hl=null;
+    const t=e.target.closest('[data-tray]');if(t){const i=+t.dataset.tray;P.sel=P.sel===i?null:i;return true}
+    const nd=e.target.closest('[data-node]');if(!nd)return false;const i=+nd.dataset.node;if(P.lock[i])return false;
+    if(P.sel!==null){const old=P.nodes[i];P.nodes[i]=P.tray[P.sel];P.tray[P.sel]=old;if(!old)P.sel=null;return true}
+    if(P.nodes[i]){const j=P.tray.indexOf(null);P.tray[j<0?P.tray.length:j]=P.nodes[i];P.nodes[i]=null;return true}
+    return false},
+  status(S){const g=S.P.nodes,res=LINES.map(l=>lineInfo(l.map(i=>g[i])));
+    if(res.every(x=>x.full))return {ok:true,text:'六條線全部平衡了！'};
+    const over=res.filter(x=>x.over).length;if(over)return {ok:false,text:`有 ${over} 條線的成分重複了（紅框）。`};
+    if(S.P.lock.every((l,i)=>l||g[i]))return {ok:false,text:'格子都填滿了，但還有線沒有平衡。'};return null},
+  hint(S){const P=S.P,i=P.nodes.findIndex((v,k)=>!P.lock[k]&&v!==P.sol[k]);if(i<0)return false;
+    if(P.nodes[i]){const j=P.tray.indexOf(null);P.tray[j<0?P.tray.length:j]=P.nodes[i];P.nodes[i]=null}
+    const j=P.tray.indexOf(P.sol[i]);
+    if(j>=0){P.nodes[i]=P.tray[j];P.tray[j]=null}else{const k=P.nodes.findIndex((v,q)=>!P.lock[q]&&q!==i&&v===P.sol[i]);P.nodes[k]=null;P.nodes[i]=P.sol[i]}
+    P.sel=null;P.hl=i;return true},
+  clear(S){const P=S.P;P.nodes.forEach((v,i)=>{if(!P.lock[i]&&v){const j=P.tray.indexOf(null);P.tray[j<0?P.tray.length:j]=v;P.nodes[i]=null}});P.sel=null},
+  rules:()=>`<h3>規則</h3><ul><li>每個元素都能拆回基本元素，例如雲＝太陽＋海洋，雷＝太陽＋海洋＋雨。</li><li>每一行、每一列拆開後，五種基本元素都要剛好出現一次。</li><li>旁邊的五個小圓點會即時顯示這條線湊到了哪些成分，綠框代表平衡，紅框代表有成分重複。</li><li>底色較深的格子是固定的。每一陣只有一種正確的填法。</li></ul>
+    <h3>為什麼沒有對角線？</h3><p>我用程式把所有擺法都跑過一遍：只要求行和列，有 ${SOLS.length} 種擺法；連兩條對角線也要求平衡的話，一種都沒有。所以這個方陣只看行和列。</p>
+    <h3>難度</h3><ul><li>初階給 5 格，手上的元素剛好用完。中階給 3 格，多 2 個用不到的元素。高階只給最少的格子，多 3 個干擾元素。</li></ul>`
+};
+
+// ---------- mode 2: Euler square ----------
+const GF4=[[0,0,0,0],[0,1,2,3],[0,2,3,1],[0,3,1,2]];
+function eulerBase(n){const A=[],B=[];for(let r=0;r<n;r++){A.push([]);B.push([]);for(let c=0;c<n;c++){
+  if(n===4){A[r].push(r^c);B[r].push(GF4[2][r]^c)}else{A[r].push((r+c)%n);B[r].push((2*r+c)%n)}}}return{A,B}}
+function eulerCount(n,giv,limit=2){ // giv[i]={e:-1|x,l:-1|x}; count completions
+  const ce=Array(n*n).fill(-1),cl=Array(n*n).fill(-1),rowE=Array(n).fill(0),colE=Array(n).fill(0),rowL=Array(n).fill(0),colL=Array(n).fill(0),pair=new Set();let found=0;
+  const cand=i=>{const r=Math.floor(i/n),c=i%n,o=[];
+    for(let e=0;e<n;e++){if(giv[i].e>=0&&giv[i].e!==e)continue;if((rowE[r]|colE[c])>>e&1)continue;
+      for(let l=0;l<n;l++){if(giv[i].l>=0&&giv[i].l!==l)continue;if((rowL[r]|colL[c])>>l&1)continue;if(pair.has(e*n+l))continue;o.push([e,l])}}return o};
+  const set=(i,e,l,on)=>{const r=Math.floor(i/n),c=i%n,m=on?1:0;
+    rowE[r]^=1<<e;colE[c]^=1<<e;rowL[r]^=1<<l;colL[c]^=1<<l;on?pair.add(e*n+l):pair.delete(e*n+l);ce[i]=on?e:-1;cl[i]=on?l:-1};
+  (function go(left){if(found>=limit)return;if(!left){found++;return}
+    let best=-1,bc=null;for(let i=0;i<n*n;i++){if(ce[i]>=0)continue;const o=cand(i);if(!o.length)return;if(!bc||o.length<bc.length){best=i;bc=o;if(o.length===1)break}}
+    for(const [e,l] of bc){set(best,e,l,true);go(left-1);set(best,e,l,false);if(found>=limit)return}})(n*n);
+  return found;
+}
+const EULER={
+  id:'euler',name:'五元歐拉',
+  intro:'每一格都有一種元素和一個等級（小圓點的數量）。每一行、每一列的元素不能重複，等級也不能重複，而且同一種「元素＋等級」的組合在整個方陣裡只能出現一次。',
+  gen(t,seed){
+    const R=rng(parseInt(seed,36)),n={l:3,m:4,h:5}[t],{A,B}=eulerBase(n);
+    const rp=R.shuf([...Array(n).keys()]),cp=R.shuf([...Array(n).keys()]),ea=R.shuf([...Array(n).keys()]),la=R.shuf([...Array(n).keys()]),tr=R.f()<.5;
+    const sol=[];for(let r=0;r<n;r++)for(let c=0;c<n;c++){const rr=tr?cp[c]:rp[r],cc=tr?rp[r]:cp[c];sol.push({e:ea[A[rr][cc]],l:la[B[rr][cc]]})}
+    const syms=CYC.filter(x=>R.shuf(CYC).slice(0,n).includes(x));
+    const giv=sol.map(s=>({e:s.e,l:s.l}));
+    const keep={l:.35,m:.15,h:0}[t];
+    for(const k of R.shuf([...Array(n*n*2).keys()])){const i=k>>1,key=k&1?'l':'e';if(R.f()<keep)continue;
+      const old=giv[i][key];giv[i][key]=-1;if(eulerCount(n,giv)>1)giv[i][key]=old}
+    return {n,sol,syms,giv,ent:giv.map(g=>({...g})),sel:giv.findIndex(g=>g.e<0||g.l<0),hl:null};
+  },
+  bad(S){const {n,ent}=S,bad=new Set();
+    for(let i=0;i<n*n;i++)for(let j=i+1;j<n*n;j++){const a=ent[i],b=ent[j],same=Math.floor(i/n)===Math.floor(j/n)||i%n===j%n;
+      if(same&&a.e>=0&&a.e===b.e||same&&a.l>=0&&a.l===b.l||a.e>=0&&a.l>=0&&a.e===b.e&&a.l===b.l){bad.add(i);bad.add(j)}}return bad},
+  render(S){const {n,ent,giv,syms}=S,bad=this.bad(S);
+    return `<div class="eu" style="--n:${n}">${ent.map((x,i)=>{const fixed=giv[i].e>=0&&giv[i].l>=0;
+      const t=x.e>=0?tok(syms[x.e]):`<span class="tok ghost"></span>`;
+      const p=x.l>=0?`<span class="pips">${'<i></i>'.repeat(x.l+1)}</span>`:`<span class="pips ghost"><i></i></span>`;
+      return `<button class="sq ${fixed?'lock':''} ${S.sel===i?'sel':''} ${bad.has(i)?'bad':''} ${S.hl===i?'hl':''}" data-cell="${i}" aria-label="第 ${Math.floor(i/n)+1} 行第 ${i%n+1} 格：${x.e>=0?N(syms[x.e]):'元素未填'}，${x.l>=0?`等級 ${x.l+1}`:'等級未填'}${fixed?'（固定）':''}">${t}${p}</button>`}).join('')}</div>`},
+  below(S){const {n,syms,sel,giv,ent}=S;
+    if(S.done)return this.reveal(S);
+    if(sel<0)return '';const g=giv[sel],x=ent[sel];
+    return `<p class="label">選中的格子：${g.e>=0?'元素是固定的':'點下面的元素填入'}，${g.l>=0?'等級是固定的':'點下面的等級填入（也可以按數字鍵）'}。再點一次可以清除。</p>
+      <div class="pal">${syms.map((s,k)=>`<button data-e="${k}" ${g.e>=0?'disabled':''} aria-pressed="${x.e===k}" aria-label="${N(s)}">${tok(s)}</button>`).join('')}</div>
+      <div class="pal">${[...Array(n).keys()].map(k=>`<button data-l="${k}" ${g.l>=0?'disabled':''} aria-pressed="${x.l===k}" aria-label="等級 ${k+1}"><span class="dots">${'<i></i>'.repeat(k+1)}</span></button>`).join('')}</div>`},
+  reveal(S){const {n,ent,syms}=S,v=ent.map(x=>x.e*n+x.l+1),M=n*(n*n+1)/2;
+    let h='';for(let r=0;r<n;r++){for(let c=0;c<n;c++)h+=`<span>${v[r*n+c]}</span>`;h+=`<span class="sum">${M}</span>`}
+    for(let c=0;c<n;c++)h+=`<span class="sum">${M}</span>`;
+    return `<div class="reveal"><p><b>它其實是一個魔方陣。</b>把元素照 ${syms.map(N).join('、')} 的順序編成 0 到 ${n-1}，算出「元素 × ${n} ＋ 等級」，每一行、每一列的總和都剛好是 ${M}。這就是歐拉用兩個拉丁方陣疊出魔方陣的方法。</p>
+      <div class="nums" style="grid-template-columns:repeat(${n+1},minmax(0,1fr))">${h}</div></div>`},
+  click(S,e){if(S.done)return false;S.hl=null;
+    const c=e.target.closest('[data-cell]');if(c){S.sel=+c.dataset.cell;return true}
+    const b=e.target.closest('[data-e],[data-l]');if(!b||S.sel<0)return false;const x=S.ent[S.sel];
+    if(b.dataset.e!==undefined){const k=+b.dataset.e;x.e=x.e===k?-1:k}else{const k=+b.dataset.l;x.l=x.l===k?-1:k}return true},
+  key(S,k){const n=+k;if(S.done||S.sel<0||!(n>=1&&n<=S.n)||S.giv[S.sel].l>=0)return false;const x=S.ent[S.sel];x.l=x.l===n-1?-1:n-1;return true},
+  status(S){const bad=this.bad(S).size;if(bad)return {ok:false,text:`有 ${bad} 格互相衝突（紅色）：同一行或同一列重複，或者同一種組合出現了兩次。`};
+    if(S.ent.every(x=>x.e>=0&&x.l>=0)){S.done=true;return {ok:true,text:'方陣完成了！看看下面的數字。'}}return null},
+  hint(S){const i=S.ent.findIndex((x,k)=>x.e!==S.sol[k].e||x.l!==S.sol[k].l);if(i<0)return false;S.ent[i]={...S.sol[i]};S.sel=i;S.hl=i;return true},
+  clear(S){S.ent=S.giv.map(g=>({...g}));S.done=false},
+  rules:()=>`<h3>規則</h3><ul><li>每一行、每一列裡，每種元素各出現一次，每個等級也各出現一次。</li><li>「元素＋等級」的每一種組合，整個方陣只能出現一次。例如兩個「三點的太陽」就算衝突。</li><li>有些格子會先給元素、有些先給等級，有些兩個都給（底色較深）。</li><li>每一陣都只有一種填法。</li></ul>
+    <h3>歐拉和 36 軍官問題</h3><p>1782 年，歐拉問：6 個軍團、每團 6 種軍階，共 36 名軍官，能不能排成 6×6 的方陣，讓每一行每一列的軍團和軍階都不重複？他猜做不到，這在 1900 年被證明了。但 3×3、4×4、5×5 都做得到，這裡用的就是這幾種大小。</p>
+    <h3>難度</h3><ul><li>初階 3×3、中階 4×4、高階 5×5（五種元素全上場，線索最少）。</li></ul>`
+};
+
+const MODES=[BAL];
+const $=id=>document.getElementById(id);
+let mode=MODES[0],tier='l',S=null,solved=false;
+try{tier=localStorage.getItem('five-square-tier')||'l'}catch(e){}
+function start(seed=newSeed()){S=mode.gen(tier,seed);S.seed=seed;solved=false;msg('','');draw()}
+function msg(t,c){$('msg').textContent=t;$('msg').className='msg '+c}
+function draw(){
+  $('tabs').innerHTML=MODES.map(m=>`<a class="tab" href="#${m.id}" ${m===mode?'aria-current="page"':''}>${m.name}</a>`).join('');
+  $('tiers').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tier));
+  $('mTitle').textContent=TIER[tier];$('mMeta').textContent=`陣號 ${S.seed}`;
+  $('stage').innerHTML=mode.render(S);$('below').innerHTML=mode.below(S);
+  $('rules').innerHTML=`<p>${mode.intro}</p>`+mode.rules();$('hintBtn').disabled=solved;
+}
+function after(){const st=mode.status(S);
+  if(st&&st.ok&&!solved){solved=true;msg(st.text,'good')}else if(st&&!st.ok)msg(st.text,'bad');else if(!solved)msg('','');draw()}
+['stage','below'].forEach(id=>$(id).addEventListener('click',e=>{if(!solved&&mode.click(S,e))after()}));
+document.addEventListener('keydown',e=>{if(!solved&&mode.key&&mode.key(S,e.key))after()});
+$('hintBtn').addEventListener('click',()=>{if(mode.hint(S)){msg('填好了一格（發亮的那格）。','');after()}});
+$('clearBtn').addEventListener('click',()=>{mode.clear(S);solved=false;msg('','');draw()});
+$('newBtn').addEventListener('click',()=>start());
+$('tiers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tier=b.dataset.t;try{localStorage.setItem('five-square-tier',tier)}catch(x){}start()});
+function route(){mode=MODES.find(x=>'#'+x.id===location.hash)||MODES[0];start()}
+window.addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>

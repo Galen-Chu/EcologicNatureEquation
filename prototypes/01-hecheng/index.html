@@ -1,0 +1,350 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>五元合成</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* Layout: field-notebook lab — game bench on the left, discovery codex on the right; stacks on phones */
+:root{
+  --bg:#EAF1EE; --surface:#FFFFFF; --sunk:#F3F7F5; --ink:#1B2925; --muted:#5A6B66; --line:#D2DDD9;
+  --accent:#2C7A67; --accent-soft:#D7ECE5; --warn:#B4432C;
+  --display:"LXGW WenKai TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1715; --surface:#17221F; --sunk:#121C19; --ink:#E3EDE9; --muted:#93A6A0; --line:#2A3833;
+  --accent:#5CC2A6; --accent-soft:#1E3A32; --warn:#F08A70; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1715; --surface:#17221F; --sunk:#121C19; --ink:#E3EDE9; --muted:#93A6A0; --line:#2A3833;
+  --accent:#5CC2A6; --accent-soft:#1E3A32; --warn:#F08A70; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{font-family:var(--display);font-size:clamp(30px,6vw,42px);line-height:1.1;margin:0;letter-spacing:.04em}
+.sub{color:var(--muted);margin:4px 0 0}
+.base-row{display:flex;gap:6px}
+.base-row .tok{width:30px;height:30px;font-size:15px}
+.levels{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  border-radius:999px;padding:6px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.chip .done{font-size:12px;opacity:.85}
+.chip:focus-visible,.item:focus-visible,.slot:focus-visible,.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.lv-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.lv-head h2{font-family:var(--display);font-size:26px;margin:0;line-height:1.2}
+.lv-head p{margin:4px 0 0;color:var(--muted);max-width:46ch}
+.target{display:flex;align-items:center;gap:10px;background:var(--sunk);border:1px dashed var(--line);border-radius:12px;padding:8px 14px 8px 10px}
+.target small{display:block;font-size:11px;letter-spacing:.12em;color:var(--muted)}
+.target b{font-family:var(--display);font-size:18px}
+.mixer{display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,22px);background:var(--sunk);border-radius:12px;padding:22px 12px}
+.op{font-family:var(--display);font-size:26px;color:var(--muted)}
+.slot{width:clamp(70px,20vw,92px);aspect-ratio:1;max-width:100%;border-radius:50%;border:2px dashed var(--line);
+  display:grid;place-items:center;background:transparent;font:inherit;color:var(--muted);cursor:pointer;padding:0}
+.slot.filled{border-style:solid;border-color:transparent}
+.slot .tok{width:100%;height:100%;font-size:clamp(28px,8vw,38px)}
+.slot.result{cursor:default}
+.msg{min-height:1.6em;text-align:center;margin:-6px 0 0;color:var(--muted)}
+.msg.good{color:var(--accent);font-weight:500}
+.msg.bad{color:var(--warn)}
+.label{font-size:12px;letter-spacing:.14em;color:var(--muted);margin:0 0 8px}
+.inv{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:10px}
+.item{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 6px 8px;
+  display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;position:relative;transition:transform .12s,border-color .12s}
+.item:hover{border-color:var(--accent)}
+.item:active{transform:scale(.96)}
+.item.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.item .tok{width:44px;height:44px;font-size:22px}
+.item .nm{font-size:13px}
+.item .ct{position:absolute;top:4px;right:6px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tok{border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:700;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),inset 0 -4px 0 rgba(0,0,0,.12);flex:none}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:7px 14px;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.hint{background:var(--accent-soft);border-radius:10px;padding:10px 14px;margin:0}
+.codex h2{font-family:var(--display);font-size:22px;margin:0}
+.codex .prog{color:var(--muted);font-size:13px;margin:2px 0 0;font-variant-numeric:tabular-nums}
+.cx{display:flex;flex-direction:column;gap:2px}
+.cx-row{display:flex;align-items:center;gap:10px;padding:6px 4px;border-bottom:1px solid var(--line);min-width:0}
+.cx-row:last-child{border-bottom:0}
+.cx-row .tok{width:32px;height:32px;font-size:16px}
+.cx-row .who{font-weight:500;min-width:3.5em}
+.cx-row .how{color:var(--muted);font-size:13px;min-width:0}
+.cx-row.unk .tok{background:var(--sunk)!important;color:var(--muted)!important;box-shadow:inset 0 0 0 1px var(--line)}
+.notes{font-size:14px;color:var(--muted)}
+.notes h3{font-family:var(--display);color:var(--ink);font-size:18px;margin:0 0 6px}
+.notes ul{margin:0;padding-left:1.2em}
+.overlay{position:fixed;inset:0;background:rgba(10,20,17,.55);display:grid;place-items:center;z-index:20;
+  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.win{background:var(--surface);border-radius:16px;padding:28px 24px;max-width:340px;width:100%;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.win h2{font-family:var(--display);font-size:30px;margin:0}
+.win p{margin:0;color:var(--muted)}
+.win .tok{width:76px;height:76px;font-size:36px}
+.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+.shake{animation:shake .35s}
+@keyframes pop{from{transform:scale(.3);opacity:.2}to{transform:scale(1);opacity:1}}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+@media (prefers-reduced-motion:reduce){.pop,.shake{animation:none}.item{transition:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>五元合成</h1>
+      <p class="sub">太陽、雨、森林、大地、海洋。點兩個元素，看它們會變成什麼。</p>
+    </div>
+    <div class="base-row" id="baseRow" aria-hidden="true"></div>
+  </header>
+
+  <nav class="levels" id="levels" aria-label="關卡"></nav>
+
+  <div class="grid">
+    <main class="panel" id="bench">
+      <div class="lv-head">
+        <div>
+          <h2 id="lvName"></h2>
+          <p id="lvIntro"></p>
+        </div>
+        <div class="target" id="targetBox"></div>
+      </div>
+
+      <div class="mixer" aria-label="合成台">
+        <button class="slot" id="slotA" aria-label="第一個元素（點擊清除）"></button>
+        <span class="op">＋</span>
+        <button class="slot" id="slotB" aria-label="第二個元素（點擊清除）"></button>
+        <span class="op">＝</span>
+        <div class="slot result" id="slotR" aria-live="polite"></div>
+      </div>
+      <p class="msg" id="msg"></p>
+
+      <div>
+        <p class="label">手上的元素</p>
+        <div class="inv" id="inv"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="undoBtn">復原一步</button>
+        <button class="btn" id="resetBtn">重新開始</button>
+        <button class="btn" id="hintBtn">看提示</button>
+      </div>
+      <p class="hint" id="hint" hidden></p>
+    </main>
+
+    <aside class="panel codex">
+      <div>
+        <h2>元素圖鑑</h2>
+        <p class="prog" id="prog"></p>
+      </div>
+      <div class="cx" id="cx"></div>
+      <div class="notes">
+        <h3>這個原型在測試什麼</h3>
+        <ul>
+          <li>元素數量有限，合錯就會卡住。這種「資源限制」是解謎感的來源。</li>
+          <li>每關都放了誘餌組合，觀察玩家會不會先亂試。</li>
+          <li>自由實驗模式沒有限制，用來測試「發現新東西」本身好不好玩。</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="overlay" id="winBox" hidden>
+  <div class="win" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <div class="tok" id="winTok"></div>
+    <h2 id="winTitle">過關</h2>
+    <p id="winText"></p>
+    <button class="btn primary" id="nextBtn">下一關</button>
+    <button class="btn" id="stayBtn">留在這關</button>
+  </div>
+</div>
+
+<script>
+const E={
+  sun:{n:'太陽',g:'日',c:'#F2B33D',f:'#3A2600'},
+  rain:{n:'雨',g:'雨',c:'#4C8FD6',f:'#fff'},
+  forest:{n:'森林',g:'林',c:'#3B8F55',f:'#fff'},
+  earth:{n:'大地',g:'土',c:'#946A42',f:'#fff'},
+  sea:{n:'海洋',g:'海',c:'#1E6A86',f:'#fff'},
+  cloud:{n:'雲',g:'雲',c:'#C9D6E0',f:'#24323C'},
+  rainbow:{n:'彩虹',g:'虹',c:'linear-gradient(135deg,#F07A6A,#F2C14E,#6CC08B,#5A9BE0,#9B6BD6)',f:'#fff'},
+  mud:{n:'泥土',g:'泥',c:'#6E4B32',f:'#fff'},
+  mountain:{n:'山',g:'山',c:'#6F7F78',f:'#fff'},
+  flower:{n:'花',g:'花',c:'#E07AA5',f:'#fff'},
+  desert:{n:'沙漠',g:'漠',c:'#DDB377',f:'#3D2A10'},
+  island:{n:'島嶼',g:'島',c:'#4FA89A',f:'#fff'},
+  mushroom:{n:'蘑菇',g:'菇',c:'#B5543F',f:'#fff'},
+  river:{n:'河流',g:'河',c:'#3BA3C9',f:'#fff'},
+  fire:{n:'火',g:'火',c:'#E2582E',f:'#fff'},
+  thunder:{n:'雷',g:'雷',c:'#5B5F9E',f:'#fff'},
+  snow:{n:'雪',g:'雪',c:'#F1F6F9',f:'#2B3A44'},
+  garden:{n:'花園',g:'園',c:'#7DB65A',f:'#fff'},
+  ash:{n:'灰燼',g:'燼',c:'#55504C',f:'#fff'},
+  sprout:{n:'新芽',g:'芽',c:'#8CCB5E',f:'#1F3510'},
+  oasis:{n:'綠洲',g:'洲',c:'#2FA88A',f:'#fff'},
+  butterfly:{n:'蝴蝶',g:'蝶',c:'#9B6BD6',f:'#fff'},
+};
+const BASE=['sun','rain','forest','earth','sea'];
+const RAW=[
+  ['sun','sea','cloud'],['sun','rain','rainbow'],['rain','earth','mud'],['forest','earth','mountain'],
+  ['sun','forest','flower'],['sun','earth','desert'],['sea','earth','island'],['rain','forest','mushroom'],
+  ['rain','rain','river'],['sun','sun','fire'],['cloud','rain','thunder'],['cloud','mountain','snow'],
+  ['mud','flower','garden'],['fire','forest','ash'],['ash','rain','sprout'],['river','desert','oasis'],
+  ['snow','sun','river'],['rainbow','flower','butterfly'],['sprout','sun','forest'],['thunder','forest','fire'],
+];
+const key=(a,b)=>[a,b].sort().join('+');
+const R={};RAW.forEach(([a,b,r])=>R[key(a,b)]=r);
+const ORDER=Object.keys(E);
+
+const LEVELS=[
+  {name:'第一朵雲',intro:'太陽照在海面上，會發生什麼事？先點太陽，再點海洋。',inv:{sun:1,sea:1},target:'cloud',
+   hint:'太陽＋海洋：陽光讓海水蒸發，變成雲。'},
+  {name:'雨後',intro:'三個元素只能合一次。哪一對會出現彩虹？',inv:{sun:1,rain:1,earth:1},target:'rainbow',
+   hint:'彩虹出現在出太陽又下雨的時候。'},
+  {name:'雪山',intro:'雪需要兩樣東西，而它們都還不存在。',inv:{sun:1,sea:1,forest:1,earth:1},target:'snow',
+   hint:'雪＝雲＋山。雲從海洋來，山由森林和大地堆成。'},
+  {name:'沙漠中的水',intro:'在乾燥的地方找到一片綠洲。',inv:{rain:2,sun:1,earth:1},target:'oasis',
+   hint:'綠洲＝河流＋沙漠。兩場雨會匯成河流。'},
+  {name:'蝴蝶',intro:'太陽有兩個，別一次用光。',inv:{sun:2,rain:1,forest:1},target:'butterfly',
+   hint:'蝴蝶＝彩虹＋花。兩個太陽各分給雨和森林。'},
+  {name:'森林的重生',intro:'有時候要先失去，才會有新的開始。',inv:{sun:2,forest:1,rain:1},target:'sprout',
+   hint:'太陽＋太陽＝火，火＋森林＝灰燼，灰燼＋雨＝新芽。'},
+];
+const SANDBOX=LEVELS.length;
+
+let lv=0, inv={}, hist=[], sel=[], cleared=new Set(), disc=new Set(BASE), locked=false;
+try{
+  const s=JSON.parse(localStorage.getItem('five-el')||'{}');
+  (s.cleared||[]).forEach(x=>cleared.add(x)); (s.disc||[]).forEach(x=>E[x]&&disc.add(x));
+}catch(e){}
+function save(){try{localStorage.setItem('five-el',JSON.stringify({cleared:[...cleared],disc:[...disc]}))}catch(e){}}
+
+const $=id=>document.getElementById(id);
+function tok(id,extra=''){
+  const e=E[id];const d=document.createElement('span');
+  d.className='tok '+extra;d.textContent=e.g;d.style.background=e.c;d.style.color=e.f;return d;
+}
+const isSand=()=>lv===SANDBOX;
+
+function load(i){
+  lv=i;hist=[];sel=[];locked=false;
+  inv=isSand()?{}:{...LEVELS[i].inv};
+  $('hint').hidden=true;
+  setMsg(isSand()?'沒有數量限制。把所有組合都找出來吧。':'');
+  clearSlots();render();
+}
+function render(){
+  // level chips
+  const nav=$('levels');nav.innerHTML='';
+  LEVELS.concat([{name:'自由實驗'}]).forEach((L,i)=>{
+    const b=document.createElement('button');b.className='chip';b.id='lv'+i;
+    b.setAttribute('aria-pressed',i===lv);
+    b.innerHTML=(i<SANDBOX?`${i+1}. `:'')+L.name+(cleared.has(i)?'<span class="done">✓</span>':'');
+    b.onclick=()=>load(i);nav.appendChild(b);
+  });
+  // header
+  if(isSand()){
+    $('lvName').textContent='自由實驗';$('lvIntro').textContent='已發現的元素都能無限使用。新組合會記進圖鑑。';
+    $('targetBox').hidden=true;$('hintBtn').hidden=true;$('undoBtn').hidden=true;$('resetBtn').hidden=true;
+  }else{
+    const L=LEVELS[lv];$('lvName').textContent=L.name;$('lvIntro').textContent=L.intro;
+    const t=$('targetBox');t.hidden=false;t.innerHTML='';t.appendChild(tok(L.target));
+    const w=document.createElement('div');w.innerHTML=`<small>目標</small><b>${E[L.target].n}</b>`;t.appendChild(w);
+    t.firstChild.style.width=t.firstChild.style.height='38px';t.firstChild.style.fontSize='19px';
+    $('hintBtn').hidden=false;$('undoBtn').hidden=false;$('resetBtn').hidden=false;
+    $('undoBtn').disabled=!hist.length;
+  }
+  // inventory
+  const box=$('inv');box.innerHTML='';
+  const ids=isSand()?ORDER.filter(x=>disc.has(x)):ORDER.filter(x=>inv[x]>0);
+  ids.forEach(id=>{
+    const b=document.createElement('button');b.className='item'+(sel.includes(id)?' sel':'');
+    b.setAttribute('aria-label',E[id].n+(isSand()?'':`，剩 ${inv[id]} 個`));
+    b.appendChild(tok(id));
+    const n=document.createElement('span');n.className='nm';n.textContent=E[id].n;b.appendChild(n);
+    if(!isSand()){const c=document.createElement('span');c.className='ct';c.textContent='×'+inv[id];b.appendChild(c);}
+    b.onclick=()=>pick(id);box.appendChild(b);
+  });
+  renderCodex();
+}
+function renderCodex(){
+  const cx=$('cx');cx.innerHTML='';
+  $('prog').textContent=`已發現 ${disc.size} / ${ORDER.length}`;
+  ORDER.forEach(id=>{
+    const known=disc.has(id);const row=document.createElement('div');row.className='cx-row'+(known?'':' unk');
+    const t=tok(id);if(!known)t.textContent='？';row.appendChild(t);
+    const w=document.createElement('span');w.className='who';w.textContent=known?E[id].n:'？？';row.appendChild(w);
+    const h=document.createElement('span');h.className='how';
+    if(BASE.includes(id))h.textContent='基本元素';
+    else if(known){h.textContent=RAW.filter(r=>r[2]===id).filter(r=>disc.has(r[0])&&disc.has(r[1])).map(r=>E[r[0]].n+'＋'+E[r[1]].n).join('、');}
+    else h.textContent='尚未發現';
+    row.appendChild(h);cx.appendChild(row);
+  });
+}
+function setMsg(t,cls=''){const m=$('msg');m.textContent=t;m.className='msg '+cls;}
+function fillSlot(el,id){el.innerHTML='';if(id){el.appendChild(tok(id,'pop'));el.classList.add('filled');}else{el.textContent='';el.classList.remove('filled');}}
+function clearSlots(){fillSlot($('slotA'));fillSlot($('slotB'));fillSlot($('slotR'));}
+
+function pick(id){
+  if(locked)return;
+  if(sel.length===2){sel=[];clearSlots();}
+  if(!isSand()&&sel.length===1&&sel[0]===id&&inv[id]<2){setMsg(`只有一個${E[id].n}，不能跟自己合成。`,'bad');return;}
+  sel.push(id);
+  fillSlot(sel.length===1?$('slotA'):$('slotB'),id);fillSlot($('slotR'));
+  if(sel.length===1)setMsg('再選一個元素。');
+  render();
+  if(sel.length===2){locked=true;setTimeout(combine,320);}
+}
+['slotA','slotB'].forEach((s,i)=>$(s).onclick=()=>{
+  if(locked||!sel[i])return;sel.splice(i,1);fillSlot($('slotA'),sel[0]);fillSlot($('slotB'));setMsg('');render();
+});
+
+function combine(){
+  const [a,b]=sel;const r=R[key(a,b)];
+  if(!r){
+    const m=document.querySelector('.mixer');m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake');
+    setMsg(`${E[a].n}和${E[b].n}沒有產生反應。元素沒有消耗，再試試別的組合。`,'bad');
+    sel=[];locked=false;setTimeout(()=>{if(!sel.length)clearSlots()},700);render();return;
+  }
+  if(!isSand()){hist.push({...inv});inv[a]--;inv[b]--;inv[r]=(inv[r]||0)+1;}
+  const isNew=!disc.has(r);disc.add(r);save();
+  fillSlot($('slotR'),r);
+  setMsg(`${E[a].n}＋${E[b].n}＝${E[r].n}${isNew?'　新發現！':''}`,'good');
+  sel=[];locked=false;render();
+  if(!isSand()){
+    if(inv[LEVELS[lv].target]>0){cleared.add(lv);save();setTimeout(win,550);}
+    else if(!hasMove())setTimeout(()=>setMsg('已經沒有能合成的組合了。按「復原一步」或「重新開始」。','bad'),900);
+  }
+}
+function hasMove(){
+  const ids=ORDER.filter(x=>inv[x]>0);
+  for(let i=0;i<ids.length;i++)for(let j=i;j<ids.length;j++){
+    if(i===j&&inv[ids[i]]<2)continue;if(R[key(ids[i],ids[j])])return true;}
+  return false;
+}
+function win(){
+  const L=LEVELS[lv];const t=$('winTok');t.replaceWith(tok(L.target,'pop'));
+  document.querySelector('.win .tok').id='winTok';
+  $('winText').textContent=lv<SANDBOX-1?`你做出了${E[L.target].n}。`:`全部 ${SANDBOX} 關完成！接下來去自由實驗，把圖鑑填滿。`;
+  $('nextBtn').textContent=lv<SANDBOX-1?'下一關':'前往自由實驗';
+  $('winBox').hidden=false;$('nextBtn').focus();
+}
+$('nextBtn').onclick=()=>{$('winBox').hidden=true;load(lv+1)};
+$('stayBtn').onclick=()=>{$('winBox').hidden=true;render()};
+$('undoBtn').onclick=()=>{if(!hist.length)return;inv=hist.pop();sel=[];clearSlots();setMsg('已復原。');render()};
+$('resetBtn').onclick=()=>load(lv);
+$('hintBtn').onclick=()=>{const h=$('hint');h.textContent=LEVELS[lv].hint;h.hidden=!h.hidden};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('winBox').hidden){$('winBox').hidden=true;render()}});
+
+BASE.forEach(id=>$('baseRow').appendChild(tok(id)));
+window.claude?.hot?.snapshot?.(()=>({lv,inv,hist}));
+const start=d=>{if(d&&typeof d.lv==='number'){load(d.lv);if(d.inv){inv=d.inv;hist=d.hist||[];render();}}else load(0)};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+
+</body></html>

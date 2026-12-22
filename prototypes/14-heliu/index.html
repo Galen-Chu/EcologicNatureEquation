@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>五元合流</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* VOICE: brisk and cheerful, the 五元 family in a quicker tempo
+   IDEA: a tray of river stones; tilt it and the elements slide, collide and turn into new things
+   PICTURE: the tray itself, large, with glossy element stones
+   COLOUR and TYPE: misty green ground, a deep tray, element colours lead; WenKai titles, Noto Sans TC text
+   LAYOUT: tray left with score and next stone, mission and recipes right; stacks below 860px */
+:root{color-scheme:light dark;
+  --bg:light-dark(#EAF1EE,#0F1715);--surface:light-dark(#FFFFFF,#17221F);--sunk:light-dark(#F3F7F5,#121C19);
+  --ink:light-dark(#1B2925,#E3EDE9);--muted:light-dark(#5A6B66,#93A6A0);--line:light-dark(#C9D6D1,#2F3E39);
+  --accent:light-dark(#2C7A67,#5CC2A6);--soft:light-dark(#D7ECE5,#1E3A32);--warn:light-dark(#B4432C,#F08A70);
+  --tray:light-dark(#4F6A61,#203029);--slot:light-dark(#5E7B71,#2A3D36);--gold:#E0A92E;
+  --display:"LXGW WenKai TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);overflow-x:clip;
+  padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(40px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px}
+h1{font-family:var(--display);font-size:clamp(32px,6vw,44px);line-height:1.05;margin:0;letter-spacing:.04em}
+.sub{margin:4px 0 0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.seg{display:flex;background:var(--sunk);border-radius:12px;padding:3px;gap:2px;width:max-content;max-width:100%;flex-wrap:wrap}
+.seg button{font:inherit;font-size:15px;min-height:40px;padding:6px 14px;border:0;border-radius:9px;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--surface)}
+.top{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.box{background:var(--sunk);border-radius:12px;padding:8px 14px;display:flex;flex-direction:column;justify-content:center;min-width:84px}
+.box small{font-size:13px;color:var(--muted)}
+.box b{font:700 24px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.box.next{flex-direction:row;align-items:center;gap:10px;flex:1;min-width:200px}
+.box.next .tok{width:44px;height:44px;font-size:21px}
+.box.next span{font-size:13px;color:var(--muted);line-height:1.4}
+.tray{position:relative;width:min(100%,460px);aspect-ratio:1;margin:0 auto;background:var(--tray);border-radius:18px;padding:2%;touch-action:none;container-type:inline-size;outline:none}
+.tray:focus-visible{box-shadow:0 0 0 3px var(--accent)}
+.slots{position:absolute;inset:2%;display:grid;grid-template-columns:repeat(var(--n),1fr);grid-template-rows:repeat(var(--n),1fr)}
+.slots i{margin:6%;border-radius:22%;background:var(--slot)}
+.tiles{position:absolute;inset:2%}
+.tile{position:absolute;width:calc(100%/var(--n));height:calc(100%/var(--n));padding:calc(96cqi/var(--n)*.06);transition:left .13s ease-out,top .13s ease-out}
+.tile .tok{width:100%;height:100%;border-radius:22%;font-size:calc(96cqi/var(--n)*.36);box-shadow:inset 0 -.9cqi 0 rgba(0,0,0,.18),inset 0 .5cqi 0 rgba(255,255,255,.25)}
+.tile.pop .tok{animation:pop .2s ease-out}
+.tile.born .tok{animation:born .2s ease-out}
+.tile.harvest .tok{animation:harvest .55s ease-in forwards}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes born{from{transform:scale(.2);opacity:.2}to{transform:scale(1);opacity:1}}
+@keyframes harvest{0%{transform:scale(1.15)}100%{transform:scale(.2) translateY(-60%);opacity:0}}
+.float{position:absolute;font:700 calc(96cqi/var(--n)*.17)/1.2 var(--display);color:#fff;background:var(--gold);border-radius:999px;padding:2px 8px;white-space:nowrap;transform:translate(-50%,-50%);animation:rise .9s ease-out forwards;pointer-events:none;z-index:5}
+@keyframes rise{from{opacity:1}to{opacity:0;transform:translate(-50%,-160%)}}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}.tile .tok,.float{animation:none!important}}
+.tok{border-radius:50%;display:grid;place-items:center;flex:none;font-family:var(--display);font-weight:700;line-height:1}
+.over{position:absolute;inset:0;border-radius:18px;background:rgba(15,23,21,.72);display:grid;place-items:center;text-align:center;color:#fff;z-index:6;padding:16px}
+.over b{display:block;font:700 30px/1.2 var(--display)}
+.over p{margin:6px 0 14px;color:#dfe9e5}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.btn{font:inherit;font-size:15px;min-height:44px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 16px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.btn:disabled{opacity:.45;cursor:default}
+:is(.btn,.seg button):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.msg{min-height:1.6em;margin:0;text-align:center;color:var(--muted)}
+.msg.good{color:var(--accent);font-weight:500}.msg.bad{color:var(--warn)}
+aside h3{font-family:var(--display);font-size:20px;margin:0}
+aside p,aside li{margin:0;color:var(--muted);font-size:15px}
+aside ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.mission{display:flex;flex-direction:column;gap:8px}
+.goal{display:flex;align-items:center;gap:10px;background:var(--sunk);border-radius:10px;padding:6px 10px}
+.goal .tok{width:32px;height:32px;font-size:15px}
+.goal b{flex:1;font-weight:500}
+.goal span{font-variant-numeric:tabular-nums;color:var(--muted)}
+.goal.done{background:var(--soft)}.goal.done span{color:var(--accent);font-weight:700}
+.recipes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 12px}
+.rc{display:flex;align-items:center;gap:4px;font-size:14px;color:var(--muted);padding:2px 4px;border-radius:8px}
+.rc .tok{width:22px;height:22px;font-size:11px}
+.rc.hv{background:color-mix(in srgb,var(--gold) 16%,transparent)}
+.rc.now{box-shadow:inset 0 0 0 2px var(--accent)}
+kbd{font:13px var(--body);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--surface);color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>五元合流</h1>
+      <p class="sub">滑動整個盤面，有配方的元素撞在一起就會合成。做出最終的元素，就能收成得分。</p>
+    </div>
+    <div class="seg" id="tiers" role="group" aria-label="難度">
+      <button data-t="l">初階 5×5</button><button data-t="m">中階 4×4</button><button data-t="h">高階 4×4</button>
+    </div>
+  </header>
+  <div class="grid">
+    <main class="panel">
+      <div class="top">
+        <div class="box"><small>分數</small><b id="score">0</b></div>
+        <div class="box"><small>最高</small><b id="best">0</b></div>
+        <div class="box next"><small style="white-space:nowrap">下一個</small><span id="nextTok"></span><span id="nextTip"></span></div>
+      </div>
+      <div class="tray" id="tray" tabindex="0" aria-label="盤面，用方向鍵滑動">
+        <div class="slots" id="slots"></div><div class="tiles" id="tiles"></div><div id="overBox"></div>
+      </div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+      <div class="ctl">
+        <button class="btn" id="undoBtn">復原（剩 3 次）</button>
+        <button class="btn primary" id="newBtn">新的一局</button>
+      </div>
+    </main>
+    <aside class="panel">
+      <h3>這局的任務</h3>
+      <div class="mission" id="mission"></div>
+      <h3>玩法</h3>
+      <ul>
+        <li>方向鍵、<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 或在盤面上滑動，所有元素會一起往那個方向滑。</li>
+        <li>兩個元素撞在一起時，如果有配方就合成新元素；沒有配方就只是停在旁邊。每次滑動，一個元素只會合成一次。</li>
+        <li>有些元素再也不能和任何東西合成，它們一出現就會<b style="color:var(--ink)">收成</b>，從盤面上消失並拿到大量分數。下方配方表中金色底的就是。</li>
+        <li>每滑一次會冒出一個新元素，上方會預告下一個是什麼。盤面滿了又不能合成，這局就結束。</li>
+      </ul>
+      <h3>配方表</h3>
+      <div class="recipes" id="recipes"></div>
+      <p>合成得分等於新元素的成分數，收成得分是成分數的十倍。</p>
+    </aside>
+  </div>
+</div>
+<script>
+// core rules for 五元合流, shared by the page and the test bot
+function CORE(){
+const ORDER=['sun','rain','forest','earth','sea','cloud','rainbow','mud','mountain','flower','desert','island','mushroom','river','fire','thunder','snow','garden','ash','sprout','oasis','butterfly'];
+const BASE=['sun','rain','forest','earth','sea'];
+const RAW=[['sun','sea','cloud'],['sun','rain','rainbow'],['rain','earth','mud'],['forest','earth','mountain'],
+  ['sun','forest','flower'],['sun','earth','desert'],['sea','earth','island'],['rain','forest','mushroom'],
+  ['rain','rain','river'],['sun','sun','fire'],['cloud','rain','thunder'],['cloud','mountain','snow'],
+  ['mud','flower','garden'],['fire','forest','ash'],['ash','rain','sprout'],['river','desert','oasis'],
+  ['snow','sun','river'],['rainbow','flower','butterfly'],['sprout','sun','forest'],['thunder','forest','fire']];
+const RX={};RAW.forEach(([a,b,r])=>{RX[a+'+'+b]=RX[b+'+'+a]=r});
+const react=(a,b)=>RX[a+'+'+b]||null;
+const FIRST={};RAW.forEach(r=>{if(!FIRST[r[2]])FIRST[r[2]]=r});
+const comp=id=>BASE.includes(id)?[id]:[...comp(FIRST[id][0]),...comp(FIRST[id][1])];
+// elements with no further recipe are harvested as soon as they appear
+const HARVEST=ORDER.filter(x=>!BASE.includes(x)&&!RAW.some(r=>r[0]===x||r[1]===x));
+const value=id=>comp(id).length;
+function rng(seed){let a=seed>>>0;return ()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// game state: {n, cells:[{id,e}|null], next, score, harvested:{}, nid, rand}
+function newGame(n,seed){const g={n,cells:Array(n*n).fill(null),score:0,harvested:{},nid:1,rand:rng(seed),moves:0};
+  g.next=pickSpawn(g);spawn(g);spawn(g);return g}
+function pickSpawn(g){return BASE[Math.floor(g.rand()*BASE.length)]}
+function spawn(g){const empty=g.cells.map((c,i)=>c?-1:i).filter(i=>i>=0);if(!empty.length)return -1;
+  const i=empty[Math.floor(g.rand()*empty.length)];g.cells[i]={id:g.nid++,e:g.next,born:true};g.next=pickSpawn(g);return i}
+const DIRS=[[-1,0],[1,0],[0,-1],[0,1]]; // up down left right
+function lines(n,d){const [dr,dc]=DIRS[d],out=[];
+  for(let k=0;k<n;k++){const L=[];for(let s=0;s<n;s++){
+    let r,c;if(dr){r=dr<0?s:n-1-s;c=k}else{c=dc<0?s:n-1-s;r=k}L.push(r*n+c)}out.push(L)}return out}
+// slide; returns {moved, events:[{type,from,to,id,e}], gained, harvest:[{i,e}]} without spawning
+function slide(g,d){
+  const n=g.n,cells=g.cells.map(c=>c&&{id:c.id,e:c.e}),ev=[];let moved=false,gained=0;
+  for(const L of lines(n,d)){
+    const tiles=L.map(i=>cells[i]).filter(Boolean),res=[];
+    for(const t of tiles){const last=res[res.length-1],r=last&&!last.m&&react(last.e,t.e);
+      if(r){last.newId=g.nid++;ev.push({type:'merge',id:t.id,into:last.id,e:r,a:last.e,b:t.e,newId:last.newId});last.e=r;last.m=true;gained+=value(r)}
+      else res.push({...t})}
+    L.forEach((i,k)=>{const t=res[k];const before=cells[i];
+      if(t&&(!before||before.id!==t.id))moved=true;cells[i]=t?{id:t.id,e:t.e,m:t.m,newId:t.newId}:null});
+    if(tiles.length!==res.length)moved=true;
+  }
+  const harvest=[];cells.forEach((c,i)=>{if(c&&HARVEST.includes(c.e)){harvest.push({i,e:c.e,id:c.id});gained+=value(c.e)*10}});
+  return {moved,cells,ev,gained,harvest};
+}
+function apply(g,d){const s=slide(g,d);if(!s.moved)return null;
+  g.cells=s.cells.map(c=>c&&{id:c.newId||c.id,e:c.e,merged:!!c.m});
+  for(const h of s.harvest){g.harvested[h.e]=(g.harvested[h.e]||0)+1;g.cells[h.i]=null}
+  g.score+=s.gained;g.moves++;const sp=spawn(g);return {...s,spawned:sp}}
+function canMove(g){for(let d=0;d<4;d++)if(slide(g,d).moved)return true;return false}
+function clone(g){return {...g,cells:g.cells.map(c=>c&&{...c}),harvested:{...g.harvested},rand:g.rand}}
+return {ORDER,BASE,RAW,react,comp,HARVEST,value,newGame,apply,slide,canMove,clone,lines,DIRS,rng};
+}
+
+{
+const C=CORE();
+const E={sun:{n:'太陽',g:'日',c:'#F2B33D',f:'#3A2600'},rain:{n:'雨',g:'雨',c:'#4C8FD6',f:'#fff'},
+  forest:{n:'森林',g:'林',c:'#3B8F55',f:'#fff'},earth:{n:'大地',g:'土',c:'#946A42',f:'#fff'},
+  sea:{n:'海洋',g:'海',c:'#1E6A86',f:'#fff'},cloud:{n:'雲',g:'雲',c:'#C9D6E0',f:'#24323C'},
+  rainbow:{n:'彩虹',g:'虹',c:'linear-gradient(135deg,#F07A6A,#F2C14E,#6CC08B,#5A9BE0,#9B6BD6)',f:'#fff'},
+  mud:{n:'泥土',g:'泥',c:'#6E4B32',f:'#fff'},mountain:{n:'山',g:'山',c:'#6F7F78',f:'#fff'},
+  flower:{n:'花',g:'花',c:'#E07AA5',f:'#fff'},desert:{n:'沙漠',g:'漠',c:'#DDB377',f:'#3D2A10'},
+  island:{n:'島嶼',g:'島',c:'#4FA89A',f:'#fff'},mushroom:{n:'蘑菇',g:'菇',c:'#B5543F',f:'#fff'},
+  river:{n:'河流',g:'河',c:'#3BA3C9',f:'#fff'},fire:{n:'火',g:'火',c:'#E2582E',f:'#fff'},
+  thunder:{n:'雷',g:'雷',c:'#5B5F9E',f:'#fff'},snow:{n:'雪',g:'雪',c:'#F1F6F9',f:'#2B3A44'},
+  garden:{n:'花園',g:'園',c:'#7DB65A',f:'#fff'},ash:{n:'灰燼',g:'燼',c:'#55504C',f:'#fff'},
+  sprout:{n:'新芽',g:'芽',c:'#8CCB5E',f:'#1F3510'},oasis:{n:'綠洲',g:'洲',c:'#2FA88A',f:'#fff'},
+  butterfly:{n:'蝴蝶',g:'蝶',c:'#9B6BD6',f:'#fff'}};
+const tok=(id,cls='')=>`<span class="tok ${cls}" style="background:${E[id].c};color:${E[id].f}">${E[id].g}</span>`;
+const N=id=>E[id].n;
+const TIERS={l:{n:5,goal:{island:3,mushroom:2,garden:1}},m:{n:4,goal:{island:3,garden:1,oasis:1}},h:{n:4,goal:{garden:1,oasis:1,butterfly:1}}};
+const $=id=>document.getElementById(id);
+let tier='l',g=null,undos=3,hist=[],busy=false,won=false,best={};
+try{tier=localStorage.getItem('five-2048-tier')||'l';best=JSON.parse(localStorage.getItem('five-2048-best')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('five-2048-tier',tier);localStorage.setItem('five-2048-best',JSON.stringify(best))}catch(e){}};
+const els=new Map();
+function pos(el,i){const n=g.n;el.style.left=(i%n)*100/n+'%';el.style.top=Math.floor(i/n)*100/n+'%'}
+function makeTile(t,i,cls){const el=document.createElement('div');el.className='tile '+cls;el.innerHTML=tok(t.e);pos(el,i);$('tiles').appendChild(el);els.set(t.id,el);return el}
+function sync(){ // make the DOM match g.cells exactly
+  const keep=new Set();g.cells.forEach((t,i)=>{if(!t)return;keep.add(t.id);let el=els.get(t.id);if(!el)el=makeTile(t,i,t.born?'born':t.merged?'pop':'');else{pos(el,i);el.className='tile'}});
+  for(const [id,el] of els)if(!keep.has(id)){el.remove();els.delete(id)}
+  g.cells.forEach(t=>{if(t){t.born=false;t.merged=false}});
+}
+function start(){g=C.newGame(TIERS[tier].n,(Math.random()*4294967296)>>>0);undos=3;hist=[];won=false;busy=false;
+  $('tiles').innerHTML='';els.clear();$('slots').innerHTML='<i></i>'.repeat(g.n*g.n);$('tray').style.setProperty('--n',g.n);
+  $('overBox').innerHTML='';msg('');sync();ui();save()}
+function msg(t,c=''){$('msg').textContent=t;$('msg').className='msg '+c}
+function ui(){
+  $('tiers').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tier));
+  $('score').textContent=g.score;$('best').textContent=Math.max(best[tier]||0,g.score);
+  $('nextTok').innerHTML=tok(g.next);
+  const partners=C.ORDER.filter(x=>C.react(g.next,x));
+  $('nextTip').textContent=`${N(g.next)}可以和${partners.map(N).join('、')}合成`;
+  $('undoBtn').textContent=`復原（剩 ${undos} 次）`;$('undoBtn').disabled=!undos||!hist.length;
+  const goal=TIERS[tier].goal;
+  $('mission').innerHTML=Object.entries(goal).map(([e,c])=>{const h=Math.min(c,g.harvested[e]||0);return `<div class="goal ${h>=c?'done':''}">${tok(e)}<b>收成${N(e)}</b><span>${h} / ${c}</span></div>`}).join('')+
+    `<p>完成任務後可以繼續玩，挑戰更高分。</p>`;
+  $('recipes').innerHTML=C.RAW.map(([a,b,r])=>`<div class="rc ${C.HARVEST.includes(r)?'hv':''} ${a===g.next||b===g.next?'now':''}">${tok(a)}＋${tok(b)}＝${tok(r)}${N(r)}</div>`).join('');
+}
+function move(d){
+  if(busy||!g)return;const snap={cells:g.cells.map(c=>c&&{...c}),score:g.score,harvested:{...g.harvested},next:g.next,moves:g.moves};
+  const s=C.slide(g,d);if(!s.moved){bump();return}
+  hist.push(snap);if(hist.length>20)hist.shift();busy=true;
+  // slide every stone to where it lands, merged pairs travel to the same spot
+  const dest=new Map();s.cells.forEach((t,i)=>{if(t)dest.set(t.newId||t.id,i)});
+  s.cells.forEach((t,i)=>{if(t&&!t.newId){const el=els.get(t.id);if(el)pos(el,i)}});
+  for(const ev of s.ev){const i=dest.get(ev.newId);for(const id of [ev.id,ev.into]){const el=els.get(id);if(el)pos(el,i)}}
+  const r=C.apply(g,d),gainedBefore=r.gained;
+  setTimeout(()=>{
+    for(const ev of r.ev){els.get(ev.id)?.remove();els.delete(ev.id);els.get(ev.into)?.remove();els.delete(ev.into)}
+    for(const h of r.harvest){const t={id:'h'+Math.random(),e:h.e};const el=makeTile(t,h.i,'harvest');els.delete(t.id);setTimeout(()=>el.remove(),560);
+      const f=document.createElement('div');f.className='float';f.textContent=`收成${N(h.e)} +${C.value(h.e)*10}`;f.style.left=((h.i%g.n)+.5)*100/g.n+'%';f.style.top=(Math.floor(h.i/g.n)+.5)*100/g.n+'%';$('tiles').appendChild(f);setTimeout(()=>f.remove(),900)}
+    sync();busy=false;
+    if(r.harvest.length)msg(r.harvest.map(h=>`收成${N(h.e)}`).join('、')+'！','good');
+    else if(r.ev.length)msg(r.ev.map(e=>`${N(e.a)}＋${N(e.b)}＝${N(e.e)}`).join('　'));else msg('');
+    if(g.score>(best[tier]||0)){best[tier]=g.score;save()}
+    const goal=TIERS[tier].goal;
+    if(!won&&Object.entries(goal).every(([e,c])=>(g.harvested[e]||0)>=c)){won=true;msg(`任務完成！用了 ${g.moves} 步。可以繼續玩下去拿更高分。`,'good')}
+    if(!C.canMove(g))over();
+    ui();
+  },140);
+}
+function over(){$('overBox').innerHTML=`<div class="over"><div><b>盤面滿了</b><p>這局得到 ${g.score} 分，走了 ${g.moves} 步${won?'，任務已完成':''}。</p>${undos&&hist.length?'<button class="btn" id="ovUndo">復原一步</button> ':''}<button class="btn primary" id="ovNew">再來一局</button></div></div>`;
+  $('ovNew').onclick=start;const u=$('ovUndo');if(u)u.onclick=undo}
+function bump(){const t=$('tray');t.animate?.([{transform:'translateX(0)'},{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}],{duration:180})}
+function undo(){if(!undos||!hist.length||busy)return;const s=hist.pop();g.cells=s.cells;g.score=s.score;g.harvested=s.harvested;g.next=s.next;g.moves=s.moves;undos--;
+  $('overBox').innerHTML='';$('tiles').innerHTML='';els.clear();sync();msg(`復原了一步，還剩 ${undos} 次。`);ui()}
+document.addEventListener('keydown',e=>{const k=e.key.toLowerCase(),m={arrowup:0,w:0,arrowdown:1,s:1,arrowleft:2,a:2,arrowright:3,d:3};
+  if(k in m){e.preventDefault();move(m[k])}else if(k==='z')undo()});
+let sx=null,sy=null;
+$('tray').addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});
+$('tray').addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.max(Math.abs(dx),Math.abs(dy))<22)return;
+  move(Math.abs(dx)>Math.abs(dy)?(dx>0?3:2):(dy>0?1:0))});
+$('undoBtn').addEventListener('click',undo);$('newBtn').addEventListener('click',start);
+$('tiers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tier=b.dataset.t;start()});
+start();
+}
+</script>
+</body>
+</html>

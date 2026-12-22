@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>五元推石</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* VOICE: playful but tidy, the 五元 family
+   IDEA: a walled garden plot seen from above; a small spirit shoves elements together
+   PICTURE: the plot itself, large, stone walls and soil tiles
+   COLOUR and TYPE: misty green ground, stone walls, element colours lead; WenKai titles, Noto Sans TC text
+   LAYOUT: plot left with controls under it, goal and rules right; stacks below 860px */
+:root{color-scheme:light dark;
+  --bg:light-dark(#EAF1EE,#0F1715);--surface:light-dark(#FFFFFF,#17221F);--sunk:light-dark(#F3F7F5,#121C19);
+  --ink:light-dark(#1B2925,#E3EDE9);--muted:light-dark(#5A6B66,#93A6A0);--line:light-dark(#C9D6D1,#2F3E39);
+  --accent:light-dark(#2C7A67,#5CC2A6);--soft:light-dark(#D7ECE5,#1E3A32);--warn:light-dark(#B4432C,#F08A70);
+  --clash:light-dark(#7A5BA8,#B59BE0);--wall:light-dark(#61706A,#33433D);--wall2:light-dark(#4E5C57,#26332E);
+  --tile:light-dark(#F7FAF8,#1B2723);
+  --display:"LXGW WenKai TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);overflow-x:clip;
+  padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(40px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px}
+h1{font-family:var(--display);font-size:clamp(32px,6vw,44px);line-height:1.05;margin:0;letter-spacing:.04em}
+.sub{margin:4px 0 0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.qhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.qhead h2{font-family:var(--display);font-size:26px;margin:0}
+.qhead span{color:var(--muted);font-size:14px}
+.seg{display:flex;background:var(--sunk);border-radius:12px;padding:3px;gap:2px;width:max-content;max-width:100%;flex-wrap:wrap}
+.seg button{font:inherit;font-size:15px;min-height:40px;padding:6px 14px;border:0;border-radius:9px;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--surface)}
+.tok{border-radius:50%;display:grid;place-items:center;flex:none;font-family:var(--display);font-weight:700;line-height:1;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),inset 0 -3px 0 rgba(0,0,0,.14)}
+.stage{background:var(--sunk);border-radius:12px;padding:clamp(8px,2.5vw,18px);touch-action:none;outline:none}
+.stage:focus-visible{box-shadow:0 0 0 3px var(--accent)}
+.plot{display:grid;grid-template-columns:repeat(var(--w),minmax(0,1fr));width:min(100%,500px);margin:0 auto;container-type:inline-size;user-select:none}
+.c{aspect-ratio:1;position:relative;display:grid;place-items:center}
+.c.f{background:var(--tile);box-shadow:inset 0 0 0 .5px var(--line)}
+.c.w{background:var(--wall);box-shadow:inset 0 -.8cqi 0 var(--wall2);border-radius:14%}
+.c .tok{width:78%;height:78%;font-size:calc(100cqi/var(--w)*.36);position:relative;z-index:2}
+.c.g::before{content:'';position:absolute;inset:8%;border-radius:50%;border:2px dashed var(--clash)}
+.c.g .ghost{position:absolute;width:56%;height:56%;opacity:.28;z-index:1;font-size:calc(100cqi/var(--w)*.26)}
+.c.g.done::before{border-style:solid;border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+.me{width:70%;height:70%;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:700 calc(100cqi/var(--w)*.32)/1 var(--display);position:relative;z-index:3;
+  box-shadow:0 0 0 3px var(--surface)}
+.pop{animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
+.bump{animation:bump .25s}
+@keyframes pop{from{transform:scale(.3)}to{transform:scale(1)}}
+@keyframes bump{30%{transform:scale(.88)}}
+@media(prefers-reduced-motion:reduce){.pop,.bump{animation:none}}
+.hud{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.count{display:flex;gap:14px;font-variant-numeric:tabular-nums;color:var(--muted);font-size:15px}
+.count b{color:var(--ink);font-size:18px}
+.pad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:6px}
+.pad button{font:700 20px var(--display);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;cursor:pointer}
+.pad .u{grid-column:2}.pad .l{grid-row:2;grid-column:1}.pad .d{grid-row:2;grid-column:2}.pad .r{grid-row:2;grid-column:3}
+.ctl{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-size:15px;min-height:44px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 16px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.btn:disabled{opacity:.45;cursor:default}
+:is(.btn,.seg button,.pad button):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.msg{min-height:1.6em;margin:0;text-align:center;color:var(--muted)}
+.msg.bad{color:var(--warn)}.msg.good{color:var(--accent);font-weight:500}
+.goal{display:flex;gap:14px;align-items:center;background:var(--sunk);border-radius:12px;padding:12px}
+.goal .tok{width:56px;height:56px;font-size:27px}
+.goal b{font-family:var(--display);font-size:22px;display:block;line-height:1.2}
+.goal small{color:var(--muted);font-size:14px}
+.tree{display:flex;flex-direction:column;gap:6px}
+.tree div{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:15px}
+.tree .tok{width:28px;height:28px;font-size:14px}
+.tree i{font-style:normal;color:var(--muted)}
+aside h3{font-family:var(--display);font-size:20px;margin:0}
+aside p,aside li{margin:0;color:var(--muted);font-size:15px}
+aside ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+kbd{font:13px var(--body);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--surface);color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>五元推石</h1>
+      <p class="sub">推動元素讓它們相撞合成，把目標元素送到發光的格子上。每一關都是隨機生成的。</p>
+    </div>
+    <div class="seg" id="tiers" role="group" aria-label="難度">
+      <button data-t="l">初階</button><button data-t="m">中階</button><button data-t="h">高階</button>
+    </div>
+  </header>
+  <div class="grid">
+    <main class="panel">
+      <div class="qhead"><h2 id="title">準備中</h2><span id="meta"></span></div>
+      <div class="stage" id="stage" tabindex="0" aria-label="遊戲盤面，用方向鍵移動"></div>
+      <div class="hud">
+        <div class="count"><span>步數 <b id="moves">0</b></span><span>推動 <b id="pushes">0</b></span><span>最少推動 <b id="par">–</b></span></div>
+      </div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+      <div class="ctl">
+        <div class="pad" aria-label="方向鍵">
+          <button class="u" data-d="0" aria-label="上">↑</button><button class="l" data-d="2" aria-label="左">←</button>
+          <button class="d" data-d="1" aria-label="下">↓</button><button class="r" data-d="3" aria-label="右">→</button>
+        </div>
+        <div class="actions">
+          <button class="btn" id="undoBtn">復原</button>
+          <button class="btn" id="restartBtn">重來</button>
+          <button class="btn" id="hintBtn">提示一推</button>
+          <button class="btn primary" id="newBtn">換一關</button>
+        </div>
+      </div>
+    </main>
+    <aside class="panel">
+      <div class="goal" id="goal"></div>
+      <div><h3>需要的合成</h3></div>
+      <div class="tree" id="tree"></div>
+      <h3>規則</h3>
+      <ul>
+        <li>走到元素旁邊往前走，就能推動它。一次只能推一個，也不能拉。</li>
+        <li>把元素推去撞另一個元素時，如果兩者有配方，就會合成出新元素，留在被撞的那一格。</li>
+        <li>沒有配方的兩個元素撞在一起推不動。小心別讓不該合成的元素撞在一起。</li>
+        <li>元素推進角落就再也推不出來了。推錯了可以按「復原」。</li>
+      </ul>
+      <h3>操作</h3>
+      <ul><li>方向鍵或 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移動，<kbd>Z</kbd> 復原，<kbd>R</kbd> 重來。</li><li>手機可以在盤面上滑動，或用下方的方向鈕。</li></ul>
+      <h3>難度</h3>
+      <ul><li>初階：一次合成，5×5 的園子。</li><li>中階：兩到三次合成，多一個干擾元素。</li><li>高階：更大的園子、更多石牆與干擾元素。</li></ul>
+      <p>每一關都由程式把所有推法搜尋過一遍，確認解得開，並算出最少要推幾次。</p>
+    </aside>
+  </div>
+</div>
+
+<script>
+{
+const E={
+  sun:{n:'太陽',g:'日',c:'#F2B33D',f:'#3A2600'},rain:{n:'雨',g:'雨',c:'#4C8FD6',f:'#fff'},
+  forest:{n:'森林',g:'林',c:'#3B8F55',f:'#fff'},earth:{n:'大地',g:'土',c:'#946A42',f:'#fff'},
+  sea:{n:'海洋',g:'海',c:'#1E6A86',f:'#fff'},cloud:{n:'雲',g:'雲',c:'#C9D6E0',f:'#24323C'},
+  rainbow:{n:'彩虹',g:'虹',c:'linear-gradient(135deg,#F07A6A,#F2C14E,#6CC08B,#5A9BE0,#9B6BD6)',f:'#fff'},
+  mud:{n:'泥土',g:'泥',c:'#6E4B32',f:'#fff'},mountain:{n:'山',g:'山',c:'#6F7F78',f:'#fff'},
+  flower:{n:'花',g:'花',c:'#E07AA5',f:'#fff'},desert:{n:'沙漠',g:'漠',c:'#DDB377',f:'#3D2A10'},
+  island:{n:'島嶼',g:'島',c:'#4FA89A',f:'#fff'},mushroom:{n:'蘑菇',g:'菇',c:'#B5543F',f:'#fff'},
+  river:{n:'河流',g:'河',c:'#3BA3C9',f:'#fff'},fire:{n:'火',g:'火',c:'#E2582E',f:'#fff'},
+  thunder:{n:'雷',g:'雷',c:'#5B5F9E',f:'#fff'},snow:{n:'雪',g:'雪',c:'#F1F6F9',f:'#2B3A44'},
+  garden:{n:'花園',g:'園',c:'#7DB65A',f:'#fff'},ash:{n:'灰燼',g:'燼',c:'#55504C',f:'#fff'},
+  sprout:{n:'新芽',g:'芽',c:'#8CCB5E',f:'#1F3510'},oasis:{n:'綠洲',g:'洲',c:'#2FA88A',f:'#fff'},
+  butterfly:{n:'蝴蝶',g:'蝶',c:'#9B6BD6',f:'#fff'}
+};
+const ORDER=Object.keys(E),BASE=['sun','rain','forest','earth','sea'];
+const RAW=[['sun','sea','cloud'],['sun','rain','rainbow'],['rain','earth','mud'],['forest','earth','mountain'],
+  ['sun','forest','flower'],['sun','earth','desert'],['sea','earth','island'],['rain','forest','mushroom'],
+  ['rain','rain','river'],['sun','sun','fire'],['cloud','rain','thunder'],['cloud','mountain','snow'],
+  ['mud','flower','garden'],['fire','forest','ash'],['ash','rain','sprout'],['river','desert','oasis'],
+  ['snow','sun','river'],['rainbow','flower','butterfly'],['sprout','sun','forest'],['thunder','forest','fire']];
+// ---------- core: solver and generator (also runs inside a worker) ----------
+function CORE(ORDER,RAW){
+const BASE=['sun','rain','forest','earth','sea'];
+// element codes: 1..n (0 = empty)
+const CODE={};ORDER.forEach((k,i)=>CODE[k]=i+1);const ID=c=>ORDER[c-1];
+const RX=new Int8Array(32*32);RAW.forEach(([a,b,r])=>{const x=CODE[a],y=CODE[b];if(!RX[x*32+y]){RX[x*32+y]=CODE[r];RX[y*32+x]=CODE[r]}});
+const react=(a,b)=>RX[a*32+b];
+const FIRST={};RAW.forEach(r=>{if(!FIRST[r[2]])FIRST[r[2]]=r});
+const comp=id=>BASE.includes(id)?[id]:[...comp(FIRST[id][0]),...comp(FIRST[id][1])];
+function rng(seed){let a=seed>>>0;const f=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  return {f,int:(lo,hi)=>lo+Math.floor(f()*(hi-lo+1)),pick:a=>a[Math.floor(f()*a.length)],
+    shuf:a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(f()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}}}
+const DIR=[[-1,0],[1,0],[0,-1],[0,1]];
+
+// ---------- solver: breadth-first over pushes ----------
+function reach(L,blk,p){const {W,wall}=L,seen=new Uint8Array(W*L.H),st=[p];seen[p]=1;let mn=p;
+  while(st.length){const x=st.pop();if(x<mn)mn=x;for(const [dr,dc] of DIR){const y=x+dr*W+dc;if(!seen[y]&&!wall[y]&&!blk[y]){seen[y]=1;st.push(y)}}}
+  return {seen,mn}}
+const keyOf=(blk,mn)=>{let k=mn+'|';for(let i=0;i<blk.length;i++)if(blk[i])k+=i+':'+blk[i]+',';return k};
+// explore states; onState(blk,depth) may return true to stop. Returns {found,node} for path rebuild.
+function search(L,blk0,p0,cap,onState){
+  const {W}=L,r0=reach(L,blk0,p0),nodes=[{blk:blk0,p:p0,par:-1,act:null,d:0}],seen=new Set([keyOf(blk0,r0.mn)]);
+  if(onState(blk0,0))return {found:0,nodes};
+  for(let qi=0;qi<nodes.length;qi++){
+    const nd=nodes[qi],{blk}=nd,{seen:rs}=reach(L,blk,nd.p);
+    for(let b=0;b<blk.length;b++){if(!blk[b])continue;
+      for(let di=0;di<4;di++){const [dr,dc]=DIR[di],s=dr*W+dc,from=b-s,to=b+s;
+        if(!rs[from]||L.wall[to])continue;
+        let nb;if(blk[to]){const r=react(blk[b],blk[to]);if(!r)continue;nb=blk.slice();nb[to]=r;nb[b]=0}
+        else{nb=blk.slice();nb[to]=blk[b];nb[b]=0}
+        const k=keyOf(nb,reach(L,nb,b).mn);if(seen.has(k))continue;seen.add(k);
+        nodes.push({blk:nb,p:b,par:qi,act:[b,di],d:nd.d+1});
+        if(onState(nb,nd.d+1))return {found:nodes.length-1,nodes};
+        if(nodes.length>=cap)return {found:-1,nodes,capped:true};
+      }}
+  }
+  return {found:-1,nodes};
+}
+
+// ---------- level generator ----------
+const T1=['cloud','rainbow','mud','mountain','flower','desert','island','mushroom','river','fire'];
+const T2=['thunder','snow','garden','ash','oasis','butterfly'];
+const SPEC={l:{n:5,walls:[1,2],targets:T1,decoy:1,min:4},m:{n:6,walls:[2,4],targets:T2,decoy:1,min:6},h:{n:7,walls:[6,9],targets:[...T2,'sprout'],decoy:2,min:8}};
+function generate(tier,seed){
+  const R=rng(parseInt(seed,36)),sp=SPEC[tier],W=sp.n+2,H=W;
+  for(let tries=0;tries<80;tries++){
+    const wall=new Uint8Array(W*H);for(let r=0;r<H;r++)for(let c=0;c<W;c++)if(!r||!c||r===H-1||c===W-1)wall[r*W+c]=1;
+    const inner=[];for(let r=1;r<H-1;r++)for(let c=1;c<W-1;c++)inner.push(r*W+c);
+    const free=R.shuf(inner);const nw=R.int(...sp.walls);for(let i=0;i<nw;i++)wall[free.pop()]=1;
+    const target=R.pick(sp.targets),pieces=[...comp(target)];for(let i=0;i<sp.decoy;i++)pieces.push(R.pick(BASE));
+    // keep pieces off the outer ring of the room so most can move
+    const blk=new Int8Array(W*H);const spots=free.filter(i=>{const r=Math.floor(i/W),c=i%W;return r>1&&r<H-2&&c>1&&c<W-2});
+    if(spots.length<pieces.length+1)continue;
+    pieces.forEach((id,k)=>blk[spots[k]]=CODE[id]);
+    const p=free.find(i=>!blk[i]);
+    const L={W,H,wall,target,tc:CODE[target]};
+    const best=new Int16Array(W*H).fill(-1);
+    // stop at the first square where the target can first be delivered only after enough pushes
+    let goal=-1,bd=-1;
+    const res=search(L,blk,p,tier==='h'?20000:30000,(b,d)=>{for(let i=0;i<b.length;i++)if(b[i]===L.tc&&best[i]<0){best[i]=d;if(d>=sp.min){goal=i;bd=d;return true}}return false});
+    if(goal<0)continue;
+    return {...L,blk,p,goal,par:bd,states:res.nodes.length,capped:!!res.capped,tries};
+  }
+  return null;
+}
+
+function hintFor(L,blk,p,cap){const res=search(L,blk,p,cap,b=>b[L.goal]===L.tc);
+  if(res.found<0)return {err:res.capped?'cap':'dead'};let i=res.found;while(res.nodes[i].par>0)i=res.nodes[i].par;
+  return {act:res.nodes[i].act,left:res.nodes[res.found].d-1}}
+return {generate,search,hintFor,reach,react,CODE,ID,DIR,FIRST,comp};
+}
+const C=CORE(ORDER,RAW),{generate,search,hintFor,react,CODE,ID,DIR,FIRST}=C;
+const N=id=>E[id].n;
+const tok=(id,cls='')=>`<span class="tok ${cls}" style="background:${E[id].c};color:${E[id].f}">${E[id].g}</span>`;
+const newSeed=()=>(Math.random()*4294967296>>>0).toString(36);
+const TIER={l:'初階',m:'中階',h:'高階'};
+// generate levels in a background worker so the page never freezes
+let worker=null,jobs=new Map(),jobId=0;
+try{worker=new Worker(URL.createObjectURL(new Blob([`const C=(${CORE})(${JSON.stringify(ORDER)},${JSON.stringify(RAW)});onmessage=e=>{const d=e.data;postMessage({id:d.id,out:d.hint?C.hintFor(d.L,d.blk,d.p,d.cap):C.generate(d.tier,d.seed)})}`],{type:'text/javascript'})));
+  worker.onmessage=e=>{const j=jobs.get(e.data.id);jobs.delete(e.data.id);j&&j(e.data.out)}}catch(e){worker=null}
+function ask(job,local){return new Promise(res=>{if(!worker)return setTimeout(()=>res(local()),30);const id=++jobId;jobs.set(id,res);worker.postMessage({id,...job})})}
+const genAsync=(tier,seed)=>ask({tier,seed},()=>generate(tier,seed));
+async function genLevel(tier){for(let k=0;k<8;k++){const seed=newSeed(),lv=await genAsync(tier,seed);if(lv)return {...lv,seed}}return null}
+// ---------- game ----------
+const $=id=>document.getElementById(id);
+let tier='l',Lv=null,cur=null,hist=[],won=false,lastMerge=-1,bumpAt=-1,hintUsed=false;
+try{tier=localStorage.getItem('five-push-tier')||'l'}catch(e){}
+// one level per tier is prepared in advance, so 換一關 is usually instant
+const ready={},pending={};
+function prefetch(t){if(!ready[t]&&!pending[t])pending[t]=genLevel(t).then(lv=>{ready[t]=lv;pending[t]=null})}
+let startId=0;
+async function start(){
+  const my=++startId,want=tier;$('newBtn').disabled=true;
+  while(!ready[want]){$('title').textContent='正在生成關卡…';msg('程式正在搜尋一個解得開的佈局，高階可能要幾秒。');prefetch(want);await pending[want];if(my!==startId)return}
+  const lv=ready[want];ready[want]=null;
+  Lv=lv;cur={blk:Lv.blk.slice(),p:Lv.p,moves:0,pushes:0};hist=[];won=false;hintUsed=false;lastMerge=-1;msg('','');draw();
+  $('newBtn').disabled=false;prefetch(want);
+}
+function msg(t,c=''){$('msg').textContent=t;$('msg').className='msg '+c}
+function draw(){
+  const {W,H,wall,goal,target}=Lv,{blk,p}=cur;
+  $('tiers').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tier));
+  $('title').textContent=`${TIER[tier]}・送出${N(target)}`;$('meta').textContent=`關卡號 ${tier}-${Lv.seed}`;
+  let h='';for(let i=0;i<W*H;i++){
+    if(wall[i]){h+='<div class="c w"></div>';continue}
+    const g=i===goal,done=g&&blk[i]===Lv.tc;
+    h+=`<div class="c f ${g?'g':''} ${done?'done':''}">${g?tok(target,'ghost'):''}${blk[i]?tok(ID(blk[i]),i===lastMerge?'pop':i===bumpAt?'bump':''):''}${i===p?'<span class="me" aria-label="你">靈</span>':''}</div>`}
+  $('stage').innerHTML=`<div class="plot" style="--w:${W}">${h}</div>`;
+  $('moves').textContent=cur.moves;$('pushes').textContent=cur.pushes;$('par').textContent=Lv.par;
+  $('undoBtn').disabled=!hist.length;$('hintBtn').disabled=won;
+  $('goal').innerHTML=`${tok(target)}<div><small>目標</small><b>${N(target)}</b><small>推到虛線圈的格子上</small></div>`;
+  const steps=[];(function walk(id){if(BASE.includes(id))return;const [a,b]=FIRST[id];walk(a);walk(b);steps.push(FIRST[id])})(target);
+  $('tree').innerHTML=steps.map(([a,b,r])=>`<div>${tok(a)}<i>＋</i>${tok(b)}<i>＝</i>${tok(r)}<span>${N(r)}</span></div>`).join('');
+  lastMerge=-1;bumpAt=-1;
+}
+function step(di,fromHint){
+  if(won)return false;
+  const {W,wall}=Lv,{blk,p}=cur,[dr,dc]=DIR[di],s=dr*W+dc,t=p+s;
+  if(wall[t])return false;
+  if(!blk[t]){hist.push(snap());cur.p=t;cur.moves++;return true}
+  const to=t+s;
+  if(wall[to]){bumpAt=t;msg(`${N(ID(blk[t]))}後面是牆，推不動。`,'bad');return true}
+  if(blk[to]){const r=react(blk[t],blk[to]);
+    if(!r){bumpAt=t;msg(`${N(ID(blk[t]))}和${N(ID(blk[to]))}沒有配方，推不動。`,'bad');return true}
+    hist.push(snap());const a=ID(blk[t]),b=ID(blk[to]);blk[to]=r;blk[t]=0;cur.p=t;cur.moves++;cur.pushes++;lastMerge=to;
+    msg(`${N(a)}＋${N(b)}＝${N(ID(r))}`,'good');return true}
+  hist.push(snap());blk[to]=blk[t];blk[t]=0;cur.p=t;cur.moves++;cur.pushes++;if(!fromHint)msg('');return true;
+}
+const snap=()=>({blk:cur.blk.slice(),p:cur.p,moves:cur.moves,pushes:cur.pushes});
+function check(){
+  if(cur.blk[Lv.goal]===Lv.tc&&!won){won=true;
+    const d=cur.pushes-Lv.par;msg(`完成！推了 ${cur.pushes} 次${d<=0?'，就是最少的推法':`，比最少多 ${d} 次`}${hintUsed?'（用過提示）':''}。`,'good')}
+}
+function move(di){if(step(di)){check();draw()}}
+// walk path for hints
+function walkTo(target){const {W,wall}=Lv,{blk,p}=cur,prev=new Int32Array(W*Lv.H).fill(-1),q=[p];prev[p]=p;
+  for(let k=0;k<q.length;k++){const x=q[k];if(x===target)break;for(let di=0;di<4;di++){const [dr,dc]=DIR[di],y=x+dr*W+dc;if(prev[y]<0&&!wall[y]&&!blk[y]){prev[y]=x;q.push(y)}}}
+  if(prev[target]<0)return null;const path=[];for(let x=target;x!==p;x=prev[x])path.unshift(x);
+  return path.map((y,i)=>{const x=i?path[i-1]:p,d=y-x;return d===-W?0:d===W?1:d===-1?2:3})}
+let thinking=false;
+async function hint(){
+  if(won||thinking)return;thinking=true;$('hintBtn').disabled=true;msg('正在搜尋解法…');
+  const L={W:Lv.W,H:Lv.H,wall:Lv.wall,goal:Lv.goal,tc:Lv.tc},snapAt=hist.length;
+  const r=await ask({hint:1,L,blk:cur.blk.slice(),p:cur.p,cap:150000},()=>hintFor(L,cur.blk.slice(),cur.p,150000));
+  thinking=false;$('hintBtn').disabled=won;
+  if(hist.length!==snapAt)return msg('');
+  if(r.err){msg(r.err==='cap'?'局面太複雜，暫時算不出提示。':'現在這樣已經解不開了，按「復原」或「重來」。','bad');return}
+  const [b,di]=r.act,[dr,dc]=DIR[di],s=dr*Lv.W+dc,walk=walkTo(b-s);
+  hintUsed=true;for(const d of walk)step(d,true);step(di,true);
+  check();if(!won)msg(`幫你推了一下${N(ID(cur.blk[b+s]))}。照這個路線，還要再推 ${r.left} 次。`);
+  draw();
+}
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea'))return;
+  const k=e.key.toLowerCase(),map={arrowup:0,w:0,arrowdown:1,s:1,arrowleft:2,a:2,arrowright:3,d:3};
+  if(k in map){e.preventDefault();move(map[k])}else if(k==='z')undo();else if(k==='r')restart();
+});
+function undo(){if(!hist.length)return;cur=hist.pop();won=false;msg('');draw()}
+function restart(){cur={blk:Lv.blk.slice(),p:Lv.p,moves:0,pushes:0};hist=[];won=false;msg('');draw()}
+document.querySelector('.pad').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)move(+b.dataset.d)});
+$('undoBtn').addEventListener('click',undo);$('restartBtn').addEventListener('click',restart);
+$('hintBtn').addEventListener('click',hint);$('newBtn').addEventListener('click',()=>start());
+$('tiers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tier=b.dataset.t;try{localStorage.setItem('five-push-tier',tier)}catch(x){}start()});
+for(const t of ['l','m','h'])setTimeout(()=>prefetch(t),400);
+let sx=null,sy=null;
+$('stage').addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});
+$('stage').addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;move(Math.abs(dx)>Math.abs(dy)?(dx>0?3:2):(dy>0?1:0))});
+
+start();
+}
+</script>
+</body>
+</html>

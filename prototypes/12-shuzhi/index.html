@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>五元數織</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* VOICE: patient, a little like cross-stitch on a quiet afternoon, the 五元 family
+   IDEA: a woven landscape hidden in a grid, read from the numbers along its edges
+   PICTURE: the grid with its clue margins, large; it turns into a small landscape when solved
+   COLOUR and TYPE: misty green ground, element colours lead; WenKai titles, Noto Sans TC text and clues
+   LAYOUT: grid left with palette under it, rules right; stacks below 860px */
+:root{color-scheme:light dark;
+  --bg:light-dark(#EAF1EE,#0F1715);--surface:light-dark(#FFFFFF,#17221F);--sunk:light-dark(#F3F7F5,#121C19);
+  --ink:light-dark(#1B2925,#E3EDE9);--muted:light-dark(#5A6B66,#93A6A0);--line:light-dark(#C9D6D1,#2F3E39);--line2:light-dark(#8FA39C,#4F625C);
+  --accent:light-dark(#2C7A67,#5CC2A6);--soft:light-dark(#D7ECE5,#1E3A32);--warn:light-dark(#B4432C,#F08A70);
+  --cell:light-dark(#FBFCFB,#1B2723);--sky:light-dark(#EAF3F8,#16242B);
+  --display:"LXGW WenKai TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);overflow-x:clip;
+  padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(40px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px}
+h1{font-family:var(--display);font-size:clamp(32px,6vw,44px);line-height:1.05;margin:0;letter-spacing:.04em}
+.sub{margin:4px 0 0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.qhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.qhead h2{font-family:var(--display);font-size:26px;margin:0}
+.qhead span{color:var(--muted);font-size:14px}
+.seg{display:flex;background:var(--sunk);border-radius:12px;padding:3px;gap:2px;width:max-content;max-width:100%;flex-wrap:wrap}
+.seg button{font:inherit;font-size:15px;min-height:40px;padding:6px 14px;border:0;border-radius:9px;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--surface)}
+.stage{background:var(--sunk);border-radius:12px;padding:clamp(6px,2vw,16px);overflow-x:auto}
+.nono{display:grid;grid-template-columns:auto repeat(var(--n),minmax(0,1fr));width:min(100%,560px);margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.cc{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;padding:0 1px 4px}
+.rc{display:flex;justify-content:flex-end;align-items:center;gap:2px;padding:1px 5px 1px 0}
+.k{min-width:1.35em;height:1.35em;border-radius:5px;display:grid;place-items:center;font:700 clamp(11px,2.4vw,14px)/1 var(--body);font-variant-numeric:tabular-nums;padding:0 2px}
+.cc.ok .k,.rc.ok .k{opacity:.3}
+.cell{aspect-ratio:1;background:var(--cell);border-right:1px solid var(--line);border-bottom:1px solid var(--line);position:relative;cursor:pointer}
+.cell.t{border-top:1px solid var(--line)}.cell.l{border-left:1px solid var(--line)}
+.cell.b5{border-right:2px solid var(--line2)}.cell.r5{border-bottom:2px solid var(--line2)}
+.cell.x::after{content:'';position:absolute;inset:30%;background:linear-gradient(45deg,transparent 44%,var(--muted) 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,var(--muted) 44% 56%,transparent 56%)}
+.cell.given::before{content:'';position:absolute;left:50%;top:50%;width:18%;height:18%;border-radius:50%;background:rgba(255,255,255,.75);transform:translate(-50%,-50%)}
+.cell.wrong{box-shadow:inset 0 0 0 3px var(--warn)}
+.cell.hl{box-shadow:inset 0 0 0 3px var(--accent)}
+.row-hl{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.nono.done .cell{border-color:transparent}
+.nono.done .cell.empty{background:var(--sky)}
+.nono.done .cc,.nono.done .rc{opacity:.25}
+.pal{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pal button{font:inherit;display:flex;align-items:center;gap:8px;min-height:48px;padding:5px 14px 5px 6px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.pal button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+.pal .sw{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;font:700 15px var(--display)}
+.pal .sw.xm{background:var(--cell);border:1px solid var(--line);color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-size:15px;min-height:44px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 16px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.btn:disabled{opacity:.45;cursor:default}
+:is(.btn,.seg button,.pal button):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.msg{min-height:1.6em;margin:0;text-align:center;color:var(--muted)}
+.msg.bad{color:var(--warn)}.msg.good{color:var(--accent);font-weight:500}
+aside h3{font-family:var(--display);font-size:20px;margin:0}
+aside p,aside li{margin:0;color:var(--muted);font-size:15px}
+aside ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+aside li b{color:var(--ink)}
+.ex{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ex .row{display:grid;grid-template-columns:repeat(8,22px);border:1px solid var(--line)}
+.ex .row i{height:22px;border-right:1px solid var(--line);background:var(--cell)}
+.ex .row i:last-child{border-right:0}
+.prog{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>五元數織</h1>
+      <p class="sub">依照邊上的彩色數字，把元素填進格子，解開後會出現一小幅自然風景。</p>
+    </div>
+    <div class="seg" id="tiers" role="group" aria-label="難度">
+      <button data-t="l">初階 6×6</button><button data-t="m">中階 8×8</button><button data-t="h">高階 10×10</button>
+    </div>
+  </header>
+  <div class="grid">
+    <main class="panel">
+      <div class="qhead"><h2 id="title"></h2><span id="meta"></span></div>
+      <div class="stage"><div id="board"></div></div>
+      <div class="pal" id="pal" aria-label="選擇要填的元素"></div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+      <div class="actions">
+        <button class="btn" id="checkBtn">檢查錯誤</button>
+        <button class="btn" id="hintBtn">提示一格</button>
+        <button class="btn" id="undoBtn">復原</button>
+        <button class="btn" id="clearBtn">清空</button>
+        <button class="btn primary" id="newBtn">換一幅</button>
+      </div>
+    </main>
+    <aside class="panel">
+      <h3>怎麼讀提示</h3>
+      <ul>
+        <li>每一行左邊、每一列上方的數字，是這條線上<b>依序</b>出現的色塊長度，顏色就是元素。</li>
+        <li><b>同色</b>的兩個色塊之間，至少隔一個空格；<b>不同色</b>的色塊可以緊貼在一起。</li>
+        <li>一條線填對了，它的數字會變淡。</li>
+      </ul>
+      <div class="ex" id="ex"></div>
+      <h3>操作</h3>
+      <ul>
+        <li>選一種元素，點格子填入；按住拖曳可以一次填一整排。</li>
+        <li>用「✕」標記確定是空白的格子，幫助自己推理。</li>
+        <li>點同一格同一種顏色，可以清掉。</li>
+        <li>格子中間有小白點的是送你的線索，不能改。</li>
+      </ul>
+      <h3>難度</h3>
+      <ul><li>初階 6×6、三種元素；中階 8×8、四種；高階 10×10、五種元素全上場。</li></ul>
+      <p>每一幅都是程式隨機畫出的風景，並用解題程式確認：只靠邏輯推理就能解開，完全不用猜。推理不下去的地方，會直接送你幾格線索。</p>
+    </aside>
+  </div>
+</div>
+
+<script>
+{
+const EL={sun:{n:'太陽',g:'日',c:'#F2B33D',f:'#3A2600'},rain:{n:'雨',g:'雨',c:'#4C8FD6',f:'#fff'},
+  forest:{n:'森林',g:'林',c:'#3B8F55',f:'#fff'},earth:{n:'大地',g:'土',c:'#946A42',f:'#fff'},sea:{n:'海洋',g:'海',c:'#1E6A86',f:'#fff'}};
+function rng(seed){let a=seed>>>0;const f=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  return {f,int:(lo,hi)=>lo+Math.floor(f()*(hi-lo+1)),pick:a=>a[Math.floor(f()*a.length)],
+    shuf:a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(f()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}}}
+const newSeed=()=>(Math.random()*4294967296>>>0).toString(36);
+
+// ---------- landscape painter ----------
+// returns grid of element ids or null, plus a name
+function paint(R,n,set){
+  const g=Array(n*n).fill(null),at=(r,c,v)=>{if(r>=0&&r<n&&c>=0&&c<n)g[r*n+c]=v};
+  const has=k=>set.includes(k);
+  const gh=Math.max(1,Math.round(n*R.int(20,32)/100));const top=n-gh;
+  // ground with an uneven top edge
+  let h=gh;for(let c=0;c<n;c++){if(R.f()<.35)h=Math.max(1,Math.min(gh+1,h+R.pick([-1,1])));for(let r=n-h;r<n;r++)at(r,c,'earth')}
+  const parts=[];
+  if(has('sea')){const w=R.int(Math.ceil(n*.3),Math.ceil(n*.55)),left=R.f()<.5;
+    for(let c=0;c<w;c++){const cc=left?c:n-1-c,depth=Math.max(1,gh-(c>=w-1?1:0));for(let r=n-depth;r<n;r++)at(r,cc,'sea')}parts.push('海岸')}
+  if(has('forest')){const trees=R.int(1,n>=8?3:2);let made=0;
+    for(let k=0;k<trees*4&&made<trees;k++){const c=R.int(0,n-1);let base=0;while(base<n&&!g[base*n+c])base++;
+      if(base>=n||g[base*n+c]!=='earth')continue;const th=R.int(2,n>=8?4:3);
+      for(let r=base-1;r>=base-th;r--)at(r,c,'forest');
+      if(th>=3&&n>=8){at(base-th+1,c-1,'forest');at(base-th+1,c+1,'forest');if(th>=4){at(base-th+2,c-1,'forest');at(base-th+2,c+1,'forest')}}made++}
+    if(made)parts.push('森林')}
+  if(has('sun')){const r=R.int(1,Math.max(1,Math.floor(n*.25))),c=R.int(1,n-2),big=n>=8&&R.f()<.6;
+    [[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr,dc])=>{if(big||!dr&&!dc||n<8)at(r+dr,c+dc,'sun')});if(big&&R.f()<.5){at(r-1,c-1,'sun');at(r+1,c+1,'sun');at(r-1,c+1,'sun');at(r+1,c-1,'sun')}
+}
+  if(has('rain')){const drops=R.int(2,n>=8?5:3);for(let k=0;k<drops;k++){const c=R.int(0,n-1),r=R.int(0,Math.floor(n*.45));if(!g[r*n+c]&&!g[(r+1)*n+c]){at(r,c,'rain');if(R.f()<.6&&!g[(r+1)*n+c])at(r+1,c,'rain')}}
+}
+  const sun=g.includes('sun'),rain=g.includes('rain'),wx=sun&&rain?'太陽雨下的':sun?'晴天的':rain?'雨中的':'';
+  return {g,name:wx+(parts.join('')||'大地')};
+}
+
+// ---------- solver for colour nonograms ----------
+function clueOf(line){const out=[];let cur=0,len=0;for(const v of [...line,0]){if(v===cur&&v){len++;continue}if(cur)out.push([cur,len]);cur=v;len=v?1:0}return out}
+function lineSolve(mask,clue){
+  const n=mask.length,K=clue.length,memo=new Map();
+  const blankOk=(a,b)=>{for(let i=a;i<b;i++)if(!(mask[i]&1))return false;return true};
+  const colOk=(a,b,c)=>{for(let i=a;i<b;i++)if(!(mask[i]&(1<<c)))return false;return true};
+  const feas=(k,p)=>{const key=k*64+p;if(memo.has(key))return memo.get(key);let ok=false;
+    if(k===K)ok=blankOk(p,n);else{const [c,L]=clue[k];
+      for(let s=p;s+L<=n;s++){if(s>p&&!(mask[s-1]&1))break;if(!colOk(s,s+L,c))continue;
+        const same=k+1<K&&clue[k+1][0]===c,q=s+L;
+        if(same){if(q>=n||!(mask[q]&1))continue;if(feas(k+1,q+1)){ok=true;break}}else if(feas(k+1,q)){ok=true;break}}}
+    memo.set(key,ok);return ok};
+  if(!feas(0,0))return null;
+  const out=new Int32Array(n),seen=new Set();
+  const walk=(k,p)=>{const key=k*64+p;if(seen.has(key))return;seen.add(key);
+    if(k===K){for(let i=p;i<n;i++)out[i]|=1;return}const [c,L]=clue[k];
+    for(let s=p;s+L<=n;s++){if(s>p&&!(mask[s-1]&1))break;if(!colOk(s,s+L,c))continue;
+      const same=k+1<K&&clue[k+1][0]===c,q=s+L;
+      if(same){if(q>=n||!(mask[q]&1)||!feas(k+1,q+1))continue}else if(!feas(k+1,q))continue;
+      for(let i=p;i<s;i++)out[i]|=1;for(let i=s;i<q;i++)out[i]|=1<<c;
+      if(same){out[q]|=1;walk(k+1,q+1)}else walk(k+1,q)}};
+  // marking prefixes per (k,p) is safe: every reached state lies on some full valid placement
+  walk(0,0);return out;
+}
+function solve(n,rows,cols,full,givens){
+  const m=new Int32Array(n*n).fill(full);for(const [i,v] of givens)m[i]=1<<v;
+  for(let pass=0,changed=true;changed&&pass<200;pass++){changed=false;
+    for(let r=0;r<n;r++){const line=[...m.slice(r*n,r*n+n)],o=lineSolve(line,rows[r]);if(!o)return null;
+      for(let c=0;c<n;c++){const v=line[c]&o[c];if(v!==m[r*n+c]){m[r*n+c]=v;changed=true}}}
+    for(let c=0;c<n;c++){const line=[];for(let r=0;r<n;r++)line.push(m[r*n+c]);const o=lineSolve(line,cols[c]);if(!o)return null;
+      for(let r=0;r<n;r++){const v=line[r]&o[r];if(v!==m[r*n+c]){m[r*n+c]=v;changed=true}}}}
+  return m;
+}
+const single=v=>v&&!(v&(v-1));
+const SPEC={l:{n:6,set:3},m:{n:8,set:4},h:{n:10,set:5}};
+function generate(tier,seed){
+  const R=rng(parseInt(seed,36)),{n,set:k}=SPEC[tier];let best=null;
+  for(let tries=0;tries<14;tries++){
+    const set=['earth','forest',...R.shuf(['sun','sea','rain']).slice(0,k-2)];
+    const {g,name}=paint(R,n,set);const used=['sun','rain','forest','earth','sea'].filter(x=>g.includes(x));if(used.length<Math.min(k,3))continue;
+    const sol=g.map(v=>v?used.indexOf(v)+1:0),full=(1<<(used.length+1))-1;
+    const rows=[],cols=[];for(let r=0;r<n;r++)rows.push(clueOf(sol.slice(r*n,r*n+n)));
+    for(let c=0;c<n;c++){const l=[];for(let r=0;r<n;r++)l.push(sol[r*n+c]);cols.push(clueOf(l))}
+    const giv=new Map();
+    for(let guard=0;guard<n*n;guard++){const m=solve(n,rows,cols,full,giv);const open=[...m.keys()].filter(i=>!single(m[i]));if(!open.length)break;
+      const i=R.pick(open);giv.set(i,sol[i])}
+    for(const i of R.shuf([...giv.keys()])){const v=giv.get(i);giv.delete(i);const m=solve(n,rows,cols,full,giv);if(!m||m.some(x=>!single(x)))giv.set(i,v)}
+    const cand={n,sol,rows,cols,used,giv,name,seed};
+    if(!best||giv.size<best.giv.size)best=cand;if(!giv.size)break;
+  }
+  return best;
+}
+
+// ---------- game ----------
+const $=id=>document.getElementById(id);
+let tier='l',P=null,cur=null,tool=1,hist=[],done=false,wrongSet=new Set(),hl=-1,helps=0;
+try{tier=localStorage.getItem('five-nono-tier')||'l'}catch(e){}
+function start(){P=generate(tier,newSeed());cur=new Int8Array(P.n*P.n);for(const [i,v] of P.giv)cur[i]=v;tool=1;hist=[];done=false;wrongSet=new Set();hl=-1;helps=0;msg('');draw()}
+function msg(t,c=''){$('msg').textContent=t;$('msg').className='msg '+c}
+const colorOf=v=>EL[P.used[v-1]];
+const lineVals=(idx)=>idx.map(i=>cur[i]>0?cur[i]:0);
+function draw(){
+  const {n,rows,cols,used,giv}=P;
+  $('tiers').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tier));
+  $('title').textContent=done?P.name:'這幅畫的是什麼？';
+  const filled=[...cur].filter(v=>v>0).length,need=P.sol.filter(v=>v).length;
+  $('meta').innerHTML=`<span class="prog">已填 ${filled} / ${need}</span>・送你 ${giv.size} 格・畫號 ${tier}-${P.seed}`;
+  const chip=([c,L])=>`<span class="k" style="background:${colorOf(c).c};color:${colorOf(c).f}">${L}</span>`;
+  const same=(a,b)=>a.length===b.length&&a.every((x,i)=>x[0]===b[i][0]&&x[1]===b[i][1]);
+  let h='<div></div>';
+  for(let c=0;c<n;c++){const idx=[...Array(n).keys()].map(r=>r*n+c);h+=`<div class="cc ${same(clueOf(lineVals(idx)),cols[c])?'ok':''}">${cols[c].map(chip).join('')||'<span class="k" style="color:var(--muted)">0</span>'}</div>`}
+  for(let r=0;r<n;r++){const idx=[...Array(n).keys()].map(c=>r*n+c);
+    h+=`<div class="rc ${same(clueOf(lineVals(idx)),rows[r])?'ok':''}">${rows[r].map(chip).join('')||'<span class="k" style="color:var(--muted)">0</span>'}</div>`;
+    for(let c=0;c<n;c++){const i=r*n+c,v=cur[i];
+      const cls=['cell',r===0?'t':'',c===0?'l':'',(c%5===4&&c<n-1)?'b5':'',(r%5===4&&r<n-1)?'r5':'',v<0?'x':'',v===0&&done?'empty':'',giv.has(i)?'given':'',wrongSet.has(i)?'wrong':'',i===hl?'hl':''].filter(Boolean).join(' ');
+      h+=`<div class="${cls}" data-i="${i}" style="${v>0?`background:${colorOf(v).c}`:''}" role="gridcell" aria-label="第 ${r+1} 行第 ${c+1} 列：${v>0?colorOf(v).n:v<0?'空白':'未填'}"></div>`}}
+  $('board').innerHTML=`<div class="nono ${done?'done':''}" id="nono" style="--n:${n}">${h}</div>`;
+  $('pal').innerHTML=used.map((u,k)=>`<button data-v="${k+1}" aria-pressed="${tool===k+1}"><span class="sw" style="background:${EL[u].c};color:${EL[u].f}">${EL[u].g}</span>${EL[u].n}</button>`).join('')+
+    `<button data-v="-1" aria-pressed="${tool===-1}"><span class="sw xm">✕</span>空白</button>`;
+  $('undoBtn').disabled=!hist.length||done;$('checkBtn').disabled=done;$('hintBtn').disabled=done;$('clearBtn').disabled=done;
+  // example of the gap rule with this puzzle's first two colours
+  const a=EL[used[0]],b=EL[used[1]||used[0]];
+  $('ex').innerHTML=`<span class="k" style="background:${a.c};color:${a.f}">2</span><span class="k" style="background:${a.c};color:${a.f}">1</span><span class="k" style="background:${b.c};color:${b.f}">2</span>
+    <div class="row">${['a','a',0,'a','b','b',0,0].map(x=>`<i style="${x?`background:${x==='a'?a.c:b.c}`:''}"></i>`).join('')}</div><span style="color:var(--muted);font-size:14px">同色要隔開，不同色可相連</span>`;
+}
+// painting with drag
+let dragVal=null,painted=null;
+function applyAt(i){if(P.giv.has(i)||painted.has(i))return;painted.add(i);cur[i]=dragVal}
+$('board').addEventListener('pointerdown',e=>{const c=e.target.closest('[data-i]');if(!c||done)return;e.preventDefault();
+  const i=+c.dataset.i;if(P.giv.has(i))return;hist.push(cur.slice());wrongSet=new Set();hl=-1;
+  dragVal=cur[i]===tool?0:tool;painted=new Set();applyAt(i);draw();
+  try{$('nono').setPointerCapture(e.pointerId)}catch(x){}});
+$('board').addEventListener('pointermove',e=>{if(dragVal===null)return;const el=document.elementFromPoint(e.clientX,e.clientY),c=el&&el.closest('[data-i]');if(!c)return;const i=+c.dataset.i;if(painted.has(i))return;applyAt(i);draw()});
+const endDrag=()=>{if(dragVal===null)return;dragVal=null;if(hist.length&&hist[hist.length-1].every((v,k)=>v===cur[k]))hist.pop();check()};
+window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',endDrag);
+function check(){const ok=P.sol.every((v,i)=>v?cur[i]===v:cur[i]<=0);
+  if(ok&&!done){done=true;msg(`完成了！這是一幅「${P.name}」。${helps?`（用了 ${helps} 次檢查或提示）`:''}`,'good')}draw()}
+$('pal').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){tool=+b.dataset.v;draw()}});
+$('undoBtn').addEventListener('click',()=>{if(hist.length){cur=hist.pop();wrongSet=new Set();draw()}});
+$('clearBtn').addEventListener('click',()=>{hist.push(cur.slice());cur=new Int8Array(P.n*P.n);for(const [i,v] of P.giv)cur[i]=v;wrongSet=new Set();msg('');draw()});
+$('checkBtn').addEventListener('click',()=>{helps++;wrongSet=new Set([...cur.keys()].filter(i=>(cur[i]>0&&cur[i]!==P.sol[i])||(cur[i]<0&&P.sol[i]>0)));
+  msg(wrongSet.size?`有 ${wrongSet.size} 格填錯了（紅框）。`:'目前填的都沒錯，繼續加油。',wrongSet.size?'bad':'');draw()});
+$('hintBtn').addEventListener('click',()=>{
+  // first fix a mistake, otherwise reveal a cell that pure logic can reach from the correct cells so far
+  const wrong=[...cur.keys()].filter(i=>(cur[i]>0&&cur[i]!==P.sol[i])||(cur[i]<0&&P.sol[i]>0));helps++;hist.push(cur.slice());
+  if(wrong.length){const i=wrong[0];cur[i]=P.sol[i]||-1;hl=i;msg('修正了一格填錯的地方（發亮的那格）。');return check()}
+  const giv=new Map(P.giv);cur.forEach((v,i)=>{if(v>0)giv.set(i,v);else if(v<0)giv.set(i,0)});
+  const m=solve(P.n,P.rows,P.cols,(1<<(P.used.length+1))-1,giv);
+  const cand=[...cur.keys()].filter(i=>cur[i]===0&&P.sol[i]>0&&single(m[i]));
+  const pool=cand.length?cand:[...cur.keys()].filter(i=>cur[i]===0&&P.sol[i]>0);
+  if(!pool.length){msg('有色的格子都填好了，剩下的全部是空白。');hist.pop();return}
+  const i=pool[0];cur[i]=P.sol[i];hl=i;msg(cand.length?'填了一格目前就能推出來的格子（發亮的那格），想想看為什麼。':'填了一格（發亮的那格）。');check()});
+$('newBtn').addEventListener('click',start);
+$('tiers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tier=b.dataset.t;try{localStorage.setItem('five-nono-tier',tier)}catch(x){}start()});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();$('undoBtn').click()}});
+start();
+}
+</script>
+</body>
+</html>

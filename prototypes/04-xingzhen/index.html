@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>五元星陣</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* VOICE: an old natural-philosophy notebook, still the 五元 family
+   IDEA: diagrams the ancients drew to explain nature: rings, stars, channels, altars
+   PICTURE: the active diagram, large, drawn with thin ink lines
+   COLOUR and TYPE: misty green ground, element colours lead, violet for clashes; WenKai titles, Noto Sans TC text
+   LAYOUT: mode tabs on top, diagram left, rules and controls right; stacks below 860px */
+:root{color-scheme:light dark;
+  --bg:light-dark(#EAF1EE,#0F1715);--surface:light-dark(#FFFFFF,#17221F);--sunk:light-dark(#F3F7F5,#121C19);
+  --ink:light-dark(#1B2925,#E3EDE9);--muted:light-dark(#5A6B66,#93A6A0);--line:light-dark(#C9D6D1,#2F3E39);
+  --accent:light-dark(#2C7A67,#5CC2A6);--soft:light-dark(#D7ECE5,#1E3A32);--warn:light-dark(#B4432C,#F08A70);
+  --clash:light-dark(#7A5BA8,#B59BE0);
+  --display:"LXGW WenKai TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);overflow-x:clip;
+  padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(40px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px}
+h1{font-family:var(--display);font-size:clamp(32px,6vw,44px);line-height:1.05;margin:0;letter-spacing:.04em}
+.sub{margin:4px 0 0;color:var(--muted)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{font:inherit;font-size:15px;min-height:44px;padding:6px 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.tab[aria-current=page]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.qhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.qhead h2{font-family:var(--display);font-size:26px;margin:0}
+.qhead span{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.stage{background:var(--sunk);border-radius:12px;padding:clamp(10px,3vw,22px)}
+.seg{display:flex;background:var(--sunk);border-radius:12px;padding:3px;gap:2px;width:max-content;max-width:100%;flex-wrap:wrap}
+.seg button{font:inherit;font-size:15px;min-height:40px;padding:6px 14px;border:0;border-radius:9px;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--surface)}
+.tok{border-radius:50%;display:grid;place-items:center;flex:none;font-family:var(--display);font-weight:700;line-height:1;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),inset 0 -3px 0 rgba(0,0,0,.12)}
+/* placement board (star, ring) */
+.board{position:relative;width:min(100%,460px);aspect-ratio:1;margin:0 auto;container-type:inline-size}
+.board svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.node{position:absolute;width:var(--ns,16cqi);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  border:2px dashed var(--muted);background:var(--surface);display:grid;place-items:center;cursor:pointer;padding:0;font:inherit;color:var(--muted)}
+.node .tok{width:100%;height:100%;font-size:calc(var(--ns,16cqi)*.45)}
+.node.full{border-color:transparent}
+.node.lock{cursor:default}
+.node.lock::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--ink);opacity:.55}
+.node.hl{box-shadow:0 0 0 4px var(--accent)}
+.elab{position:absolute;transform:translate(-50%,-50%);width:7cqi;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  font:700 3.8cqi/1 var(--display);background:var(--surface);border:2px solid currentColor;pointer-events:none}
+.elab.gen{color:var(--accent)}.elab.clash{color:var(--clash)}
+.elab.ok{background:currentColor}.elab.ok b{color:var(--surface)}
+.elab.bad{color:var(--warn);background:var(--warn)}.elab.bad b{color:var(--surface)}
+.prod{position:absolute;transform:translate(-50%,-50%);width:9cqi;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;pointer-events:none;background:var(--sunk)}
+.prod .tok{width:100%;height:100%;font-size:4.4cqi}
+.prod.none{border:1.5px dashed var(--muted)}
+.prod.dead{background:var(--warn);color:var(--surface);font:700 4.4cqi/1 var(--display)}
+.core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:32cqi;display:flex;flex-wrap:wrap;justify-content:center;gap:1.4cqi;pointer-events:none}
+.core .tok{width:8.4cqi;height:8.4cqi;font-size:4.2cqi;opacity:.35}
+.core .got .tok{opacity:1;box-shadow:0 0 0 .6cqi var(--accent)}
+.fgrid{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));width:min(100%,460px);margin:0 auto;container-type:inline-size}
+.fgrid svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.fcell{all:unset;position:relative;aspect-ratio:1;display:grid;place-items:center;cursor:pointer;border-radius:22%}
+.fcell .tok{position:relative;z-index:2;width:68%;height:68%;font-size:calc(100cqi/var(--n)*.32)}
+.fcell.on{background:var(--soft)}
+.fcell.goal{box-shadow:inset 0 0 0 2px var(--clash)}
+.fcell:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.fcell i{position:absolute;font-style:normal;font-family:var(--display);font-size:calc(100cqi/var(--n)*.2);line-height:1;z-index:3}
+.fcell .rune{top:4%;right:6%;color:var(--clash)}.fcell .rune.got{color:var(--accent)}
+.fcell .tag{bottom:3%;left:6%;color:var(--ink);background:var(--surface);border-radius:4px;padding:1px 3px}
+.rits{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-bottom:10px}
+.rit{display:flex;flex-direction:column;align-items:center;gap:2px;opacity:.5}
+.rit .tok{width:40px;height:40px;font-size:19px}
+.rit small{font-size:13px;color:var(--muted)}
+.rit.cur{opacity:1}.rit.cur .tok{box-shadow:0 0 0 3px var(--clash)}
+.rit.done{opacity:1}.rit.done small{color:var(--accent)}
+.arrow{font-style:normal;color:var(--muted)}
+.altar{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1cqi;pointer-events:none}
+.altar .tok{width:20cqi;height:20cqi;font-size:9.5cqi}
+.altar b{font:700 4cqi/1 var(--display)}
+.meter{display:flex;flex-wrap:wrap;gap:8px}
+.mt{display:inline-flex;align-items:center;gap:6px;background:var(--sunk);border-radius:999px;padding:4px 12px 4px 4px;font-variant-numeric:tabular-nums}
+.mt .tok{width:28px;height:28px;font-size:14px}
+.mt.ok{background:var(--soft)}.mt.over b{color:var(--warn)}
+.inv{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}
+.item{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;position:relative}
+.item .tok{width:40px;height:40px;font-size:19px}
+.item small{font-size:13px;color:var(--muted);font-family:var(--display)}
+.item em{position:absolute;top:3px;right:6px;font-style:normal;font-size:13px;color:var(--muted)}
+.item:hover{border-color:var(--accent)}
+.item:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#below{display:flex;flex-direction:column;gap:10px}
+#below .label{margin:0}
+.tray{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:52px}
+.tray button{all:unset;cursor:pointer;border-radius:50%;width:48px;height:48px;display:grid;place-items:center}
+.tray button .tok{width:44px;height:44px;font-size:20px}
+.tray button.sel{box-shadow:0 0 0 3px var(--accent)}
+.tray button:focus-visible,.node:focus-visible,.tab:focus-visible,.btn:focus-visible,.seg button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.label{font-size:13px;color:var(--muted);margin:0 0 8px}
+.msg{min-height:1.6em;margin:0;text-align:center;color:var(--muted)}
+.msg.bad{color:var(--warn)}.msg.good{color:var(--accent);font-weight:500}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-size:15px;min-height:44px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 16px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.btn:disabled{opacity:.45;cursor:default}
+#rules{display:flex;flex-direction:column;gap:10px}
+aside h3{font-family:var(--display);font-size:20px;margin:0}
+aside p,aside li{margin:0;color:var(--muted);font-size:15px}
+aside ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+.cycle{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.cycle .tok{width:30px;height:30px;font-size:15px}
+.cycle i{font-style:normal;color:var(--muted)}
+.key{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--muted)}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key .elab{position:static;transform:none;width:24px;font-size:13px}
+.shake{animation:shake .35s}.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+@keyframes pop{from{transform:scale(.4);opacity:.3}to{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.shake,.pop{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>五元星陣</h1>
+      <p class="sub">外圈和星線上的「生」「衝」記號，規定了兩端元素的關係。把元素擺進星陣，讓每個記號都成立。每一陣都是隨機生成的。</p>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="玩法" hidden></nav>
+  </header>
+
+  <div class="grid">
+    <main class="panel">
+      <div class="qhead"><h2 id="mTitle"></h2><span id="mMeta"></span></div>
+      <div class="stage" id="stage"></div>
+      <div id="below"></div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+      <div class="actions">
+        <button class="btn" id="hintBtn">提示一步</button>
+        <button class="btn" id="clearBtn">清空重排</button>
+        <button class="btn primary" id="newBtn">換一陣</button>
+      </div>
+    </main>
+    <aside class="panel">
+      <div class="seg" id="tiers" role="group" aria-label="難度">
+        <button data-t="l">初階</button><button data-t="m">中階</button><button data-t="h">高階</button>
+      </div>
+      <div id="rules"></div>
+    </aside>
+  </div>
+</div>
+
+<script>
+{
+// ---------- shared data ----------
+const E={
+  sun:{n:'太陽',g:'日',c:'#F2B33D',f:'#3A2600'},rain:{n:'雨',g:'雨',c:'#4C8FD6',f:'#fff'},
+  forest:{n:'森林',g:'林',c:'#3B8F55',f:'#fff'},earth:{n:'大地',g:'土',c:'#946A42',f:'#fff'},
+  sea:{n:'海洋',g:'海',c:'#1E6A86',f:'#fff'},cloud:{n:'雲',g:'雲',c:'#C9D6E0',f:'#24323C'},
+  rainbow:{n:'彩虹',g:'虹',c:'linear-gradient(135deg,#F07A6A,#F2C14E,#6CC08B,#5A9BE0,#9B6BD6)',f:'#fff'},
+  mud:{n:'泥土',g:'泥',c:'#6E4B32',f:'#fff'},mountain:{n:'山',g:'山',c:'#6F7F78',f:'#fff'},
+  flower:{n:'花',g:'花',c:'#E07AA5',f:'#fff'},desert:{n:'沙漠',g:'漠',c:'#DDB377',f:'#3D2A10'},
+  island:{n:'島嶼',g:'島',c:'#4FA89A',f:'#fff'},mushroom:{n:'蘑菇',g:'菇',c:'#B5543F',f:'#fff'},
+  river:{n:'河流',g:'河',c:'#3BA3C9',f:'#fff'},fire:{n:'火',g:'火',c:'#E2582E',f:'#fff'},
+  thunder:{n:'雷',g:'雷',c:'#5B5F9E',f:'#fff'},snow:{n:'雪',g:'雪',c:'#F1F6F9',f:'#2B3A44'},
+  garden:{n:'花園',g:'園',c:'#7DB65A',f:'#fff'},ash:{n:'灰燼',g:'燼',c:'#55504C',f:'#fff'},
+  sprout:{n:'新芽',g:'芽',c:'#8CCB5E',f:'#1F3510'},oasis:{n:'綠洲',g:'洲',c:'#2FA88A',f:'#fff'},
+  butterfly:{n:'蝴蝶',g:'蝶',c:'#9B6BD6',f:'#fff'}
+};
+const ORDER=Object.keys(E),BASE=['sun','rain','forest','earth','sea'],CYC=['sun','sea','rain','earth','forest'];
+const RAW=[['sun','sea','cloud'],['sun','rain','rainbow'],['rain','earth','mud'],['forest','earth','mountain'],
+  ['sun','forest','flower'],['sun','earth','desert'],['sea','earth','island'],['rain','forest','mushroom'],
+  ['rain','rain','river'],['sun','sun','fire'],['cloud','rain','thunder'],['cloud','mountain','snow'],
+  ['mud','flower','garden'],['fire','forest','ash'],['ash','rain','sprout'],['river','desert','oasis'],
+  ['snow','sun','river'],['rainbow','flower','butterfly'],['sprout','sun','forest'],['thunder','forest','fire']];
+const RK={};RAW.forEach(([a,b,r])=>{const k=[a,b].sort().join('+');if(!RK[k])RK[k]=r});
+const react=(a,b)=>RK[[a,b].sort().join('+')]||null;
+const N=id=>E[id].n;
+const sortC=a=>[...a].sort((x,y)=>ORDER.indexOf(x)-ORDER.indexOf(y));
+const tok=(id,cls='')=>`<span class="tok ${cls}" style="background:${E[id].c};color:${E[id].f}">${E[id].g}</span>`;
+const cycleHTML=()=>`<div class="cycle">${CYC.map(tok).join('<i>→</i>')}<i>→</i>${tok('sun')}</div>`;
+function rng(seed){let a=seed>>>0;const f=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  return {f,int:(lo,hi)=>lo+Math.floor(f()*(hi-lo+1)),pick:a=>a[Math.floor(f()*a.length)],
+    shuf:a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(f()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}}}
+const newSeed=()=>(Math.random()*4294967296>>>0).toString(36);
+const TIER={l:'初階',m:'中階',h:'高階'};
+const cyIdx=id=>CYC.indexOf(id);
+const rel=(a,b)=>a===b?'same':([1,4].includes((cyIdx(a)-cyIdx(b)+5)%5)?'gen':'clash');
+const ringPos=(n,r=38)=>Array.from({length:n},(_,i)=>{const t=-Math.PI/2+i*2*Math.PI/n;return{x:50+r*Math.cos(t),y:50+r*Math.sin(t)}});
+// enumerate distinct arrangements of a multiset onto k slots
+function* arrangements(pool){
+  const cnt={};pool.forEach(x=>cnt[x]=(cnt[x]||0)+1);const keys=Object.keys(cnt),cur=[];
+  function* go(){if(cur.length===pool.length){yield [...cur];return}
+    for(const k of keys)if(cnt[k]){cnt[k]--;cur.push(k);yield* go();cur.pop();cnt[k]++}}
+  yield* go();
+}
+
+// ---------- shared placement (star, ring) ----------
+// P = {nodes:[id|null], lock:[bool], tray:[id|null], sel:null|index, sol:[id]}
+function trayHTML(P){
+  return `<p class="label">手上的元素：先點一個，再點陣上的空位</p><div class="tray">${P.tray.map((id,i)=>id?`<button class="${P.sel===i?'sel':''}" data-tray="${i}" aria-label="${N(id)}">${tok(id)}</button>`:'').join('')||'<span class="label">全部放上去了</span>'}</div>`;
+}
+function placeClick(P,e){
+  const t=e.target.closest('[data-tray]');
+  if(t){const i=+t.dataset.tray;P.sel=P.sel===i?null:i;return true}
+  const nd=e.target.closest('[data-node]');if(!nd)return false;
+  const i=+nd.dataset.node;if(P.lock[i])return false;
+  if(P.sel!==null){const old=P.nodes[i];P.nodes[i]=P.tray[P.sel];P.tray[P.sel]=old;P.sel=old?P.sel:null;
+    return true}
+  if(P.nodes[i]){const j=P.tray.findIndex(x=>!x);P.tray[j<0?P.tray.length:j]=P.nodes[i];P.nodes[i]=null;return true}
+  return false;
+}
+function placeHint(P){ // put one correct element on a wrong or empty node
+  const i=P.nodes.findIndex((v,k)=>!P.lock[k]&&v!==P.sol[k]);if(i<0)return false;
+  if(P.nodes[i]){const j=P.tray.findIndex(x=>!x);P.tray[j<0?P.tray.length:j]=P.nodes[i];P.nodes[i]=null}
+  let j=P.tray.findIndex(x=>x===P.sol[i]);
+  if(j<0){const k=P.nodes.findIndex((v,q)=>!P.lock[q]&&v===P.sol[i]&&P.sol[q]!==v);P.nodes[k]=null;P.nodes[i]=P.sol[i]}
+  else{P.nodes[i]=P.tray[j];P.tray[j]=null}
+  P.sel=null;P.hl=i;return true;
+}
+function placeClear(P){P.nodes.forEach((v,i)=>{if(!P.lock[i]&&v){const j=P.tray.findIndex(x=>!x);P.tray[j<0?P.tray.length:j]=v;P.nodes[i]=null}});P.sel=null}
+function nodesHTML(P,pos,size){
+  return P.nodes.map((v,i)=>`<button class="node ${v?'full':''} ${P.lock[i]?'lock':''} ${P.hl===i?'hl':''}" style="left:${pos[i].x}%;top:${pos[i].y}%;--ns:${size}cqi" data-node="${i}" aria-label="第 ${i+1} 個位置${v?'：'+N(v):'：空'}${P.lock[i]?'（固定）':''}">${v?tok(v):''}</button>`).join('');
+}
+
+// ---------- mode 1: star balance ----------
+const STAR={
+  id:'star',name:'五元星陣',
+  intro:'外圈和星線上的記號，規定兩端元素的關係。把元素放進空位，讓每個記號都成立。',
+  layout(t){const n={l:5,m:6,h:7}[t];const ring=[],inner=[];
+    for(let i=0;i<n;i++){ring.push([i,(i+1)%n]);inner.push([i,(i+2)%n])}
+    return {n,edges:[...ring.map(e=>({e,k:'ring'})),...inner.map(e=>({e,k:'inner'}))]}},
+  count(L,lock,sol,labels,limit=2){
+    const free=sol.map((_,i)=>i).filter(i=>!lock[i]),pool=free.map(i=>sol[i]);let c=0;
+    for(const arr of arrangements(pool)){const a=[...sol];free.forEach((i,k)=>a[i]=arr[k]);
+      if(labels.every((r,ei)=>!r||rel(a[L.edges[ei].e[0]],a[L.edges[ei].e[1]])===r)){if(++c>=limit)return c}}
+    return c},
+  gen(t,seed){
+    const R=rng(parseInt(seed,36)),L=this.layout(t);
+    let sol;do{sol=Array.from({length:L.n},()=>R.pick(BASE))}while(BASE.some(b=>sol.filter(x=>x===b).length>2)||new Set(sol).size<Math.min(5,L.n-1));
+    let labels=L.edges.map(({e})=>{const r=rel(sol[e[0]],sol[e[1]]);return r==='same'?null:r});
+    const lock=sol.map(()=>false);lock[R.int(0,L.n-1)]=true;
+    while(this.count(L,lock,sol,labels)>1){const f=R.shuf(lock.map((v,i)=>v?-1:i).filter(i=>i>=0));lock[f[0]]=true}
+    const keep={l:.55,m:.25,h:0}[t]; // share of removable labels kept as extra help
+    for(const ei of R.shuf(labels.map((_,i)=>i))){if(!labels[ei]||R.f()<keep)continue;const s=labels[ei];labels[ei]=null;if(this.count(L,lock,sol,labels)>1)labels[ei]=s}
+    const P={nodes:sol.map((v,i)=>lock[i]?v:null),lock,tray:R.shuf(sol.filter((_,i)=>!lock[i])),sel:null,sol};
+    return {L,labels,P,pos:ringPos(L.n)};
+  },
+  render(S){
+    const {L,labels,P,pos}=S,size={5:17,6:16,7:14}[L.n];
+    const lines=L.edges.map(({e,k},ei)=>{const a=pos[e[0]],b=pos[e[1]],r=labels[ei];
+      const st=r?`stroke:var(--${r==='gen'?'accent':'clash'});stroke-width:.7${r==='clash'?';stroke-dasharray:2 1.4':''}`:'stroke:var(--line);stroke-width:.45';
+      return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" style="${st}"/>`}).join('');
+    const labs=L.edges.map(({e},ei)=>{const r=labels[ei];if(!r)return'';const a=pos[e[0]],b=pos[e[1]];
+      const va=P.nodes[e[0]],vb=P.nodes[e[1]];const st=va&&vb?(rel(va,vb)===r?'ok':'bad'):'';
+      return `<span class="elab ${r} ${st}" style="left:${(a.x+b.x)/2}%;top:${(a.y+b.y)/2}%"><b>${r==='gen'?'生':'衝'}</b></span>`}).join('');
+    return `<div class="board"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="38" style="fill:none;stroke:var(--line);stroke-width:.3"/>${lines}</svg>${labs}${nodesHTML(P,pos,size)}</div>`;
+  },
+  below:S=>trayHTML(S.P),
+  click(S,e){S.P.hl=null;return placeClick(S.P,e)},
+  status(S){const {L,labels,P}=S;
+    if(P.nodes.some(v=>!v))return null;
+    const bad=L.edges.filter(({e},ei)=>labels[ei]&&rel(P.nodes[e[0]],P.nodes[e[1]])!==labels[ei]).length;
+    return bad?{ok:false,text:`還有 ${bad} 個記號不成立（紅色的那幾個）。`}:{ok:true,text:'法陣平衡了！'}},
+  hint:S=>placeHint(S.P),clear:S=>placeClear(S.P),
+  rules:()=>`<h3>規則</h3>
+    <p>元素沿著生態循環排成一圈：</p>${cycleHTML()}
+    <div class="key"><span><span class="elab gen"><b>生</b></span>兩端在循環上相鄰</span><span><span class="elab clash"><b>衝</b></span>兩端不相鄰，也不相同</span></div>
+    <ul><li>沒有記號的線沒有限制。</li><li>外框加粗的是固定的元素，不能移動。</li><li>每一陣都只有一種正確擺法。</li></ul>
+    <h3>難度</h3><ul><li>初階：五角星，記號比較多。</li><li>中階：六角星。</li><li>高階：七角星，只留下剛好能解開的記號。</li></ul>`
+};
+
+// ---------- mode 2: ring layout ----------
+const BR=RAW.filter(([a,b])=>BASE.includes(a)&&BASE.includes(b));
+const RING={
+  id:'ring',name:'五元環陣',
+  intro:'相鄰的兩個元素會照配方起反應。把元素排成一圈，讓所有反應的產物剛好是陣心要求的那些。',
+  gen(t,seed){
+    const R=rng(parseInt(seed,36)),n={l:4,m:5,h:6}[t];let sol=null,prods;
+    for(let k=0;k<3000&&!sol;k++){const s=[R.pick(BASE)];
+      for(let i=1;i<n;i++)s.push(R.pick(BASE.filter(x=>react(s[i-1],x))));
+      if(!react(s[n-1],s[0]))continue;prods=s.map((v,i)=>react(v,s[(i+1)%n]));
+      if(new Set(prods).size>=Math.min(4,n-1)&&new Set(s).size>=3)sol=s}
+    const lock=sol.map(()=>false);if(t!=='h')lock[R.int(0,n-1)]=true;
+    const P={nodes:sol.map((v,i)=>lock[i]?v:null),lock,tray:R.shuf(sol.filter((_,i)=>!lock[i])),sel:null,sol};
+    return {n,P,target:sortC(prods),pos:ringPos(n,37)};
+  },
+  products(S){return S.P.nodes.map((v,i)=>{const w=S.P.nodes[(i+1)%S.n];return v&&w?(react(v,w)||'dead'):null})},
+  render(S){
+    const {n,P,pos,target}=S,pr=this.products(S),have=pr.filter(x=>x&&x!=='dead');
+    const lines=pos.map((a,i)=>{const b=pos[(i+1)%n];return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" style="stroke:var(--accent);stroke-width:.6"/>`}).join('');
+    const labs=pos.map((a,i)=>{const b=pos[(i+1)%n],x=pr[i],at=`left:${(a.x+b.x)/2}%;top:${(a.y+b.y)/2}%`;
+      return x==='dead'?`<span class="prod dead" style="${at}" title="沒有反應">✕</span>`:x?`<span class="prod pop" style="${at}">${tok(x)}</span>`:`<span class="prod none" style="${at}"></span>`}).join('');
+    const left=[...have];
+    const core=target.map(id=>{const j=left.indexOf(id);if(j>=0)left.splice(j,1);return `<span class="${j>=0?'got':''}">${tok(id)}</span>`}).join('');
+    return `<div class="board"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="19" style="fill:var(--surface);stroke:var(--line);stroke-width:.4;stroke-dasharray:1.5 1"/>${lines}</svg>
+      <div class="core" aria-label="陣心要求：${target.map(N).join('、')}">${core}</div>${labs}${nodesHTML(P,pos,{4:18,5:17,6:15}[n])}</div>`;
+  },
+  below:S=>trayHTML(S.P),
+  click(S,e){S.P.hl=null;return placeClick(S.P,e)},
+  status(S){if(S.P.nodes.some(v=>!v))return null;const pr=this.products(S);
+    const dead=pr.filter(x=>x==='dead').length;if(dead)return {ok:false,text:`有 ${dead} 組相鄰的元素沒有反應（打叉的地方）。`};
+    const have=sortC(pr),miss=[...S.target];const extra=[];have.forEach(x=>{const j=miss.indexOf(x);j>=0?miss.splice(j,1):extra.push(x)});
+    return extra.length?{ok:false,text:`產物不對：多了${extra.map(N).join('、')}，少了${miss.map(N).join('、')}。`}:{ok:true,text:'陣心的元素全部到齊了！'}},
+  hint:S=>placeHint(S.P),clear:S=>placeClear(S.P),
+  rules:()=>`<h3>規則</h3><ul><li>環上每兩個相鄰的元素，會在中間合成出一個產物。</li><li>每一組都要有反應，產物要剛好湊齊陣心要求的元素，不多也不少。</li><li>擺法不只一種，符合條件就算成功。</li></ul>
+    <h3>這一陣用得到的配方</h3><ul>${BR.map(([a,b,r])=>`<li>${N(a)}＋${N(b)}＝${N(r)}</li>`).join('')}</ul>
+    <h3>難度</h3><ul><li>初階四個位置，中階五個，高階六個且沒有固定的元素。</li></ul>`
+};
+
+// ---------- mode 3: energy flow ----------
+const nextOf=id=>CYC[(cyIdx(id)+1)%5];
+const FLOW={
+  id:'flow',name:'五元導流',
+  intro:'從左下角的太陽出發，每一步走到相鄰的格子，並且照生態循環的順序前進，最後抵達右上角的陣心。',
+  gen(t,seed){
+    const R=rng(parseInt(seed,36)),n={l:5,m:6,h:7}[t],nr={l:2,m:3,h:4}[t];
+    const s=(n-1)*n,g=n-1,min=2*(n-1)+1,lo=min+2,hi=min+{l:4,m:6,h:8}[t];
+    const nb=i=>{const r=Math.floor(i/n),c=i%n,o=[];if(r>0)o.push(i-n);if(r<n-1)o.push(i+n);if(c>0)o.push(i-1);if(c<n-1)o.push(i+1);return o};
+    const dist=i=>Math.floor(i/n)+(n-1-i%n);
+    let sol=null;
+    for(let tries=0;tries<50&&!sol;tries++){
+      const want=R.int(lo,hi);if((want-min)%2)continue; // grid parity: path length must match
+      const path=[s],used=new Set([s]);let steps=0;
+      const dfs=()=>{if(++steps>30000)return false;const cur=path[path.length-1];
+        if(cur===g)return path.length===want;
+        for(const x of R.shuf(nb(cur))){if(used.has(x)||path.length+1+dist(x)>want)continue;
+          path.push(x);used.add(x);if(dfs())return true;path.pop();used.delete(x)}
+        return false};
+      if(dfs())sol=[...path];
+    }
+    const grid=Array.from({length:n*n},()=>R.pick(BASE));sol.forEach((c,i)=>grid[c]=CYC[i%5]);
+    const runes=new Set(R.shuf(sol.slice(2,-2)).slice(0,nr));
+    return {n,grid,sol,runes,start:s,goal:g,path:[s],note:null};
+  },
+  render(S){
+    const {n,grid,path,runes,start,goal}=S;
+    const pts=path.map(i=>`${i%n+.5},${Math.floor(i/n)+.5}`).join(' ');
+    const cells=grid.map((id,i)=>{const k=path.indexOf(i),rn=runes.has(i);
+      return `<button class="fcell ${k>=0?'on':''} ${i===goal?'goal':''}" data-cell="${i}" aria-label="${N(id)}${i===start?'（起點）':''}${i===goal?'（陣心）':''}${rn?'（符文）':''}${k>=0?`，第 ${k+1} 步`:''}">
+        ${tok(id)}${rn?`<i class="rune ${k>=0?'got':''}" aria-hidden="true">◆</i>`:''}${i===start?'<i class="tag" aria-hidden="true">起</i>':''}${i===goal?'<i class="tag" aria-hidden="true">陣</i>':''}</button>`}).join('');
+    return `<div class="fgrid" style="--n:${n}"><svg viewBox="0 0 ${n} ${n}" aria-hidden="true"><polyline points="${pts}" style="fill:none;stroke:var(--accent);stroke-width:.14;stroke-linecap:round;stroke-linejoin:round;opacity:.8"/></svg>${cells}</div>`;
+  },
+  below(S){const last=S.grid[S.path[S.path.length-1]],got=[...S.runes].filter(i=>S.path.includes(i)).length;
+    return `<p class="label" style="text-align:center">已走 ${S.path.length} 格・符文 ${got} / ${S.runes.size}・現在在${N(last)}，下一步要接<b style="color:var(--ink)">${N(nextOf(last))}</b>。點走過的格子可以退回那一步。</p>`},
+  click(S,e){const b=e.target.closest('[data-cell]');if(!b)return false;const i=+b.dataset.cell,{n,path,grid}=S,last=path[path.length-1];
+    const k=path.indexOf(i);if(k>=0){S.path=path.slice(0,k+1);return true}
+    const adj=Math.abs(i-last)===n||(Math.abs(i-last)===1&&Math.floor(i/n)===Math.floor(last/n));
+    if(!adj){S.note='只能走到上下左右相鄰的格子。';return true}
+    if(grid[i]!==nextOf(grid[last])){S.note=`${N(grid[last])}的下一步要接${N(nextOf(grid[last]))}，不能接${N(grid[i])}。`;return true}
+    if(last===S.goal){S.note='已經到陣心了。';return true}
+    path.push(i);return true},
+  status(S){const last=S.path[S.path.length-1];
+    if(S.note){const t=S.note;S.note=null;return {ok:false,text:t}}
+    if(last!==S.goal)return null;
+    const miss=[...S.runes].filter(i=>!S.path.includes(i)).length;
+    return miss?{ok:false,text:`抵達陣心了，但還有 ${miss} 個符文沒經過。退回去換條路試試。`}:{ok:true,text:'能量流進陣心了！'}},
+  hint(S){let k=0;while(k<S.path.length&&S.path[k]===S.sol[k])k++;
+    if(k<S.path.length){S.path=S.path.slice(0,k);S.note=null;return true}
+    if(k<S.sol.length){S.path.push(S.sol[k]);return true}return false},
+  clear(S){S.path=[S.start]},
+  rules:()=>`<h3>規則</h3>${cycleHTML()}<ul><li>每一步都要走到上下左右相鄰、而且是循環中下一個元素的格子。</li><li>同一格不能走兩次。</li><li>標著 ◆ 的符文格全部都要經過，才能啟動陣心。</li><li>路線不只一條，符合條件就算成功。</li></ul>
+    <h3>難度</h3><ul><li>初階 5×5、兩個符文；中階 6×6、三個；高階 7×7、四個，路線也比較長。</li></ul>`
+};
+
+// ---------- mode 4: offering ----------
+const COMP={};
+const comp=id=>{if(COMP[id])return COMP[id];if(BASE.includes(id))return COMP[id]=[id];const r=RAW.find(x=>x[2]===id);return COMP[id]=[...comp(r[0]),...comp(r[1])]};
+ORDER.forEach(comp);
+const tally=list=>{const c={};list.forEach(id=>comp(id).forEach(b=>c[b]=(c[b]||0)+1));return c};
+const sameTally=(a,b)=>BASE.every(x=>(a[x]||0)===(b[x]||0));
+const OFFER={
+  id:'offer',name:'五元獻祭',
+  intro:'每場儀式要召喚陣心的元素。放進祭壇的祭品，拆成基本元素後的總和，必須和目標的成分完全相同。',
+  gen(t,seed){
+    const R=rng(parseInt(seed,36)),k={l:2,m:3,h:3}[t];
+    const sizes={l:[3,4],m:[3,4],h:[4,4]}[t],derived=ORDER.filter(x=>!BASE.includes(x));
+    const targets=R.shuf(derived.filter(x=>comp(x).length>=sizes[0]&&comp(x).length<=sizes[1])).slice(0,k);
+    const plans=targets.map(T=>{let items=[...comp(T)];const folds=t==='h'?9:t==='m'?2:1;
+      for(let f=0;f<folds;f++){
+        const ok=R.shuf(derived).filter(D=>D!==T&&!targets.includes(D)&&comp(D).length<items.filter(x=>BASE.includes(x)).length+1&&
+          (()=>{const pool=items.filter(x=>BASE.includes(x));return comp(D).every(b=>{const i=pool.indexOf(b);if(i<0)return false;pool.splice(i,1);return true})})());
+        if(!ok.length)break;const D=ok[0];comp(D).forEach(b=>items.splice(items.indexOf(b),1));items.push(D)}
+      return sortC(items)});
+    const inv={};const add=id=>inv[id]=(inv[id]||0)+1;plans.flat().forEach(add);
+    const decoyPool=[...BASE,...derived.filter(x=>comp(x).length===2&&!targets.includes(x))];
+    for(let d=0;d<{l:1,m:2,h:3}[t];d++)add(R.pick(decoyPool));
+    const slack=t==='l'?1:0;
+    return {targets,plans,inv,cur:0,done:[],slots:Array(plans[0].length+slack).fill(null),slack,note:null};
+  },
+  need:S=>tally([S.targets[S.cur]]),
+  setSlots(S){S.slots=S.cur<S.targets.length?Array(S.plans[S.cur].length+S.slack).fill(null):[]},
+  render(S){
+    const strip=S.targets.map((T,i)=>`<span class="rit ${i<S.cur?'done':i===S.cur?'cur':''}">${tok(T)}<small>${i<S.cur?'完成':i===S.cur?'進行中':'等待'}</small></span>`).join('<i class="arrow">→</i>');
+    if(S.cur>=S.targets.length)return `<div class="rits">${strip}</div><p class="label" style="text-align:center">所有儀式都完成了。</p>`;
+    const T=S.targets[S.cur],n=S.slots.length,pos=ringPos(n,34);
+    const nodes=S.slots.map((v,i)=>`<button class="node ${v?'full':''}" style="left:${pos[i].x}%;top:${pos[i].y}%;--ns:15cqi" data-slot="${i}" aria-label="祭品位置 ${i+1}${v?'：'+N(v):'：空'}">${v?tok(v):''}</button>`).join('');
+    return `<div class="rits">${strip}</div><div class="board"><svg viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="34" style="fill:none;stroke:var(--accent);stroke-width:.5"/><circle cx="50" cy="50" r="17" style="fill:var(--surface);stroke:var(--clash);stroke-width:.5;stroke-dasharray:1.5 1"/>
+      ${pos.map(p=>`<line x1="50" y1="50" x2="${p.x}" y2="${p.y}" style="stroke:var(--line);stroke-width:.35"/>`).join('')}</svg>
+      <div class="altar">${tok(T)}<b>${N(T)}</b></div>${nodes}</div>`;
+  },
+  below(S){
+    if(S.cur>=S.targets.length)return '';
+    const need=this.need(S),have=tally(S.slots.filter(Boolean));
+    const meter=CYC.filter(b=>need[b]||have[b]).map(b=>{const h=have[b]||0,q=need[b]||0;
+      return `<span class="mt ${h===q?'ok':h>q?'over':''}">${tok(b)}<b>${h} / ${q}</b></span>`}).join('');
+    const inv=ORDER.filter(id=>S.inv[id]>0).map(id=>`<button class="item" data-inv="${id}" aria-label="${N(id)}，剩 ${S.inv[id]} 個">${tok(id)}<small>${BASE.includes(id)?N(id):comp(id).map(b=>E[b].g).join('')}</small><em>×${S.inv[id]}</em></button>`).join('');
+    return `<p class="label">成分：放入的祭品 / 目標需要</p><div class="meter">${meter}</div>
+      <p class="label">祭品庫存：點一下放上祭壇，點祭壇上的祭品可以拿回來。小字是它的成分。</p><div class="inv">${inv||'<span class="label">庫存用完了</span>'}</div>
+      <div class="actions"><button class="btn primary" data-act="go">啟動法陣</button><button class="btn" data-act="undo" ${S.cur?'':'disabled'}>退回上一場儀式</button></div>`;
+  },
+  click(S,e){
+    const a=e.target.closest('[data-act]'),iv=e.target.closest('[data-inv]'),sl=e.target.closest('[data-slot]');
+    if(iv){const j=S.slots.indexOf(null);if(j<0){S.note={text:'祭壇放滿了。先拿回一個祭品。'};return true}S.slots[j]=iv.dataset.inv;S.inv[iv.dataset.inv]--;return true}
+    if(sl){const i=+sl.dataset.slot,v=S.slots[i];if(!v)return false;S.inv[v]++;S.slots[i]=null;return true}
+    if(!a)return false;
+    if(a.dataset.act==='undo'){this.clear(S);S.cur--;const back=S.done.pop();back.forEach(id=>S.inv[id]++);this.setSlots(S);S.note={text:`退回第 ${S.cur+1} 場儀式，祭品已放回庫存。`,cls:''};return true}
+    const need=this.need(S),items=S.slots.filter(Boolean),have=tally(items);
+    if(!items.length){S.note={text:'祭壇上還沒有祭品。'};return true}
+    if(!sameTally(need,have)){
+      const more=CYC.filter(b=>(have[b]||0)>(need[b]||0)).map(N),less=CYC.filter(b=>(have[b]||0)<(need[b]||0)).map(N);
+      S.note={text:`成分不對：${more.length?'多了'+more.join('、'):''}${more.length&&less.length?'，':''}${less.length?'少了'+less.join('、'):''}。`,shake:true};return true}
+    S.done.push(items);S.cur++;this.setSlots(S);
+    if(S.cur<S.targets.length)S.note={text:`召喚出${N(S.targets[S.cur-1])}了！接著進行第 ${S.cur+1} 場。`,cls:'good'};
+    return true;
+  },
+  status(S){if(S.cur>=S.targets.length)return {ok:true,text:'所有儀式都完成了！'};
+    if(S.note){const n=S.note;S.note=null;return {ok:false,text:n.text,cls:n.cls}}return null},
+  hint(S){
+    if(S.cur>=S.targets.length)return false;this.clear(S);
+    const plan=S.plans[S.cur];
+    if(plan.every(id=>{const c=plan.filter(x=>x===id).length;return S.inv[id]>=c})){plan.forEach((id,i)=>{S.slots[i]=id;S.inv[id]--});S.note={text:'這是出題時準備的祭品組合，按「啟動法陣」試試。',cls:''}}
+    else S.note={text:'前面的儀式用掉了這一場需要的祭品。試試「退回上一場儀式」，換一種祭品組合。'};
+    return true},
+  clear(S){S.slots.forEach((v,i)=>{if(v){S.inv[v]++;S.slots[i]=null}})},
+  rules:()=>`<h3>規則</h3><ul><li>每個合成元素都可以拆回基本元素，例如雪＝雲＋山＝太陽、海洋、森林、大地。</li><li>祭品拆開後的基本元素，數量要和目標完全一樣，多一個少一個都不行。</li><li>祭壇的位置有限，常常得用合成元素才放得下。</li><li>庫存是幾場儀式共用的，前面用錯了，後面可能就不夠。</li></ul>
+    <h3>成分表</h3><ul>${ORDER.filter(x=>!BASE.includes(x)).map(x=>`<li>${N(x)}：${comp(x).map(N).join('、')}</li>`).join('')}</ul>
+    <h3>難度</h3><ul><li>初階兩場儀式，祭壇多一個空位。中階三場。高階三場，目標更複雜，祭壇剛好放得下最精簡的組合，還有更多干擾的祭品。</li></ul>`
+};
+
+/*MODES*/
+const MODES=[STAR];
+
+// ---------- app shell ----------
+const $=id=>document.getElementById(id);
+let mode=MODES[0],tier='l',S=null,solved=false,stats={};
+try{tier=localStorage.getItem('five-circle-tier')||'l'}catch(e){}
+function start(seed=newSeed()){S=mode.gen(tier,seed);S.seed=seed;solved=false;msg('','');draw()}
+function msg(t,c){$('msg').textContent=t;$('msg').className='msg '+c}
+function draw(){
+  $('tabs').innerHTML=MODES.map(m=>`<a class="tab" href="#${m.id}" ${m===mode?'aria-current="page"':''}>${m.name}</a>`).join('');
+  $('tiers').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tier));
+  $('mTitle').textContent=TIER[tier];$('mMeta').textContent=`陣號 ${S.seed}`;
+  $('stage').innerHTML=mode.render(S);$('below').innerHTML=mode.below?mode.below(S):'';
+  $('rules').innerHTML=`<p>${mode.intro}</p>`+mode.rules();
+  $('hintBtn').disabled=solved;
+}
+function after(){
+  const st=mode.status(S);
+  if(st&&st.ok&&!solved){solved=true;msg(st.text+'　按「換一陣」繼續。','good')}
+  else if(st&&!st.ok)msg(st.text,st.cls??'bad');else if(!solved)msg('','');
+  draw();
+}
+$('stage').addEventListener('click',e=>{if(!solved&&mode.click(S,e))after()});
+$('below').addEventListener('click',e=>{if(!solved&&mode.click(S,e))after()});
+$('hintBtn').addEventListener('click',()=>{if(mode.hint(S)){msg('放好了一個位置（發亮的那個）。','');after()}});
+$('clearBtn').addEventListener('click',()=>{if(solved)return start(S.seed);mode.clear(S);msg('','');draw()});
+$('newBtn').addEventListener('click',()=>start());
+$('tiers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tier=b.dataset.t;try{localStorage.setItem('five-circle-tier',tier)}catch(x){}start()});
+function route(){const m=MODES.find(x=>'#'+x.id===location.hash)||MODES[0];mode=m;start()}
+window.addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>

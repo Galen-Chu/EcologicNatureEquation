@@ -1,0 +1,158 @@
+{
+  "version": "1.0",
+  "eco_cycle": {
+    "order": [
+      "sun",
+      "sea",
+      "rain",
+      "earth",
+      "forest"
+    ],
+    "meaning": "太陽照海 → 海化為雨 → 雨落大地 → 大地長出森林 → 森林回到太陽",
+    "generate": "cycle-adjacent pairs (相生)",
+    "clash": "other distinct base pairs (相衝)"
+  },
+  "sensing_shapes": {
+    "rain": {
+      "label": "上下左右四格",
+      "offsets": [
+        [
+          -1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    "forest": {
+      "label": "斜角四格",
+      "offsets": [
+        [
+          -1,
+          -1
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          1,
+          -1
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "sea": {
+      "label": "周圍八格",
+      "offsets": [
+        [
+          -1,
+          -1
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          -1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "sun": {
+      "label": "整行與整列",
+      "offsets": "row_and_column"
+    },
+    "earth": {
+      "label": "上下左右各兩格",
+      "offsets": [
+        [
+          -1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          -2,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          -2
+        ],
+        [
+          0,
+          2
+        ]
+      ]
+    }
+  },
+  "fuyu_season_rules": {
+    "sun_light": "whole row and column until rock or mountain; ice turns light 90°",
+    "rain_wet": "self + 4-neighbours",
+    "sea_wet": "8 surrounding cells",
+    "transform": {
+      "light+water": "forest",
+      "light only": "desert",
+      "water only": "mud",
+      "neither": "bare"
+    },
+    "spread": "forest grows into connected mud (4-neighbours)",
+    "fire": "lit dry deadwood ignites and burns connected forest",
+    "nest": "must not be lit"
+  },
+  "terminal_elements": [
+    "island",
+    "mushroom",
+    "garden",
+    "oasis",
+    "butterfly"
+  ]
+}

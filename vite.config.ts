@@ -1,0 +1,16 @@
+import { defineConfig } from 'vite';
+import { fileURLToPath, URL } from 'node:url';
+
+const r = (p: string) => fileURLToPath(new URL(p, import.meta.url));
+
+// 每款遊戲一個進入點（docs/04 §2）：新增遊戲時在 input 加一行
+export default defineConfig({
+  build: {
+    rollupOptions: {
+      input: {
+        index: r('index.html'),
+        zhuanpan: r('pages/zhuanpan.html'),
+      },
+    },
+  },
+});

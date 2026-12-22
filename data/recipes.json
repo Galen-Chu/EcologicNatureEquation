@@ -1,0 +1,146 @@
+{
+  "version": "1.0",
+  "note": "Order matters: when two recipes give the same result, the first one listed defines that element's canonical composition (river = rain+rain, fire = sun+sun). Recipes are symmetric: a+b == b+a.",
+  "recipes": [
+    {
+      "a": "sun",
+      "b": "sea",
+      "result": "cloud",
+      "level": "base",
+      "canonical": true
+    },
+    {
+      "a": "sun",
+      "b": "rain",
+      "result": "rainbow",
+      "level": "base",
+      "canonical": true
+    },
+    {
+      "a": "rain",
+      "b": "earth",
+      "result": "mud",
+      "level": "base",
+      "canonical": true
+    },
+    {
+      "a": "forest",
+      "b": "earth",
+      "result": "mountain",
+      "level": "base",
+      "canonical": true
+    },
+    {
+      "a": "sun",
+      "b": "forest",
+      "result": "flower",
+      "level": "base",
+      "canonical": true
+    },
+    {
+      "a": "sun",
+      "b": "earth",
+      "result": "desert",
+      "level": "base",
+      "canonical": true
+    },
+    {
+      "a": "sea",
+      "b": "earth",
+      "result": "island",
+      "level": "base",
+      "canonical": true
+    },
+    {
+      "a": "rain",
+      "b": "forest",
+      "result": "mushroom",
+      "level": "base",
+      "canonical": true
+    },
+    {
+      "a": "rain",
+      "b": "rain",
+      "result": "river",
+      "level": "base",
+      "canonical": true
+    },
+    {
+      "a": "sun",
+      "b": "sun",
+      "result": "fire",
+      "level": "base",
+      "canonical": true
+    },
+    {
+      "a": "cloud",
+      "b": "rain",
+      "result": "thunder",
+      "level": "derived",
+      "canonical": true
+    },
+    {
+      "a": "cloud",
+      "b": "mountain",
+      "result": "snow",
+      "level": "derived",
+      "canonical": true
+    },
+    {
+      "a": "mud",
+      "b": "flower",
+      "result": "garden",
+      "level": "derived",
+      "canonical": true
+    },
+    {
+      "a": "fire",
+      "b": "forest",
+      "result": "ash",
+      "level": "derived",
+      "canonical": true
+    },
+    {
+      "a": "ash",
+      "b": "rain",
+      "result": "sprout",
+      "level": "derived",
+      "canonical": true
+    },
+    {
+      "a": "river",
+      "b": "desert",
+      "result": "oasis",
+      "level": "derived",
+      "canonical": true
+    },
+    {
+      "a": "snow",
+      "b": "sun",
+      "result": "river",
+      "level": "derived",
+      "canonical": false
+    },
+    {
+      "a": "rainbow",
+      "b": "flower",
+      "result": "butterfly",
+      "level": "derived",
+      "canonical": true
+    },
+    {
+      "a": "sprout",
+      "b": "sun",
+      "result": "forest",
+      "level": "derived",
+      "canonical": true
+    },
+    {
+      "a": "thunder",
+      "b": "forest",
+      "result": "fire",
+      "level": "derived",
+      "canonical": false
+    }
+  ]
+}

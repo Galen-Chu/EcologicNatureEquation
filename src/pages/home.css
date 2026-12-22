@@ -1,0 +1,18 @@
+.games { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-decoration: none;
+  color: inherit;
+}
+.card.ready { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.card h2 { font-family: var(--display); font-size: 20px; margin: 0; }
+.card p { margin: 0; color: var(--muted); font-size: 14px; }
+.card .top { display: flex; justify-content: space-between; color: var(--muted); font-variant-numeric: tabular-nums; }
+.deco { display: flex; gap: 6px; margin-top: 10px; }
+.deco .tok { width: 28px; height: 28px; font-size: 13px; }

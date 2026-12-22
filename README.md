@@ -1,1 +1,48 @@
-# EcologicNatureEquation
+# 五元益智解謎（Ecologic / Nature's Equation）
+
+以「太陽、雨、森林、大地、海洋」五種自然元素為核心的益智解謎小遊戲合集，共 20 款**各自獨立**的小遊戲，共用同一套元素、配方與規則資料。
+
+本 repo 包含兩個部分：
+
+- **Dev Kit**（`docs/`、`data/`、`prototypes/`、`tools/`、`templates/`）：設計核心、系統分析（SA）、20 款遊戲規格與可直接用瀏覽器開啟的單檔 HTML 原型。規則有疑義時以原型的實際行為為準。
+- **正式版**（`src/`、`pages/`）：TypeScript＋Vite 的正式實作，依 `docs/04-architecture.md` 開發，一款遊戲一個進入點。
+
+> 平台與命名等待決事項見 `docs/01-SA-system-analysis.md` 第 9 節；平台未定案前依文件預設走 Web（TypeScript＋Vite）。
+
+## 快速開始
+
+```bash
+pnpm install
+pnpm dev        # 開發伺服器（首頁 http://localhost:5173/）
+pnpm test       # 單元測試＋批次生成驗證（每難度 300 關）
+pnpm e2e        # Playwright 瀏覽器實玩（需先 pnpm build）
+pnpm build      # 型別檢查＋打包
+```
+
+開原型（不需安裝）：直接用瀏覽器打開 `prototypes/NN-名稱/index.html`。
+
+## 正式版結構
+
+```
+src/
+├─ core/          # 共用核心：elements（資料查詢）、rng、storage、input、game（介面）
+│  └─ ui/         # ElementToken、Segmented、Shell、主題
+├─ games/
+│  └─ zhuanpan/   # 每款一個資料夾：rules / solver / generator / module / view / spec.test
+└─ pages/         # 首頁
+pages/            # 每款遊戲一個 HTML 進入點
+e2e/              # Playwright 實玩測試
+```
+
+## 開發現況
+
+- 階段 1（共用核心＋五元轉盤）已完成：核心模組、UI 元件、遊戲外殼、批次驗證腳手架皆就位，五元轉盤以正式版實作並通過驗收。
+- 後續階段見 `docs/07-roadmap.md`（第一批建議：合成、合流、尋火、復育、數織、推石）。
+
+## 開發守則
+
+見 `AGENTS.md` 與 `CLAUDE.md`：配方不硬寫（一律讀 `data/*.json`）、每關保證可解、種子可重現（mulberry32）、每款遊戲獨立存檔（`five.{gameKey}.v1`）、中文名「五元＋兩字」、不使用他人作品素材。
+
+## 授權
+
+尚未決定（dev kit 未指定；對外發佈前需定案）。
