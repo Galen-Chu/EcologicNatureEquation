@@ -13,6 +13,7 @@ export default defineConfig({
         wujin: r('pages/wujin.html'),
         xingzhen: r('pages/xingzhen.html'),
         huanzhen: r('pages/huanzhen.html'),
+        daoliu: r('pages/daoliu.html'),
         hecheng: r('pages/hecheng.html'),
         heliu: r('pages/heliu.html'),
         xunhuo: r('pages/xunhuo.html'),
