@@ -20,6 +20,8 @@ export default defineConfig({
         shuilu: r('pages/shuilu.html'),
         pindi: r('pages/pindi.html'),
         cunluo: r('pages/cunluo.html'),
+        yinshui: r('pages/yinshui.html'),
+        fanpai: r('pages/fanpai.html'),
         hecheng: r('pages/hecheng.html'),
         heliu: r('pages/heliu.html'),
         xunhuo: r('pages/xunhuo.html'),
