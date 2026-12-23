@@ -14,6 +14,7 @@ export default defineConfig({
         xunhuo: r('pages/xunhuo.html'),
         fuyu: r('pages/fuyu.html'),
         shuzhi: r('pages/shuzhi.html'),
+        tuishi: r('pages/tuishi.html'),
         zhuanpan: r('pages/zhuanpan.html'),
       },
     },
