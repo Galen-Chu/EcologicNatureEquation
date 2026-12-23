@@ -18,6 +18,7 @@ export default defineConfig({
         pingheng: r('pages/pingheng.html'),
         oula: r('pages/oula.html'),
         shuilu: r('pages/shuilu.html'),
+        pindi: r('pages/pindi.html'),
         hecheng: r('pages/hecheng.html'),
         heliu: r('pages/heliu.html'),
         xunhuo: r('pages/xunhuo.html'),
