@@ -50,6 +50,8 @@
 - 復育的四季與水循環擴充、數織的風景模板擴充
 - 從 `docs/09-ideation-backlog.md` 挑選第 21 款以後的新玩法
 
+以上可選項目的完整盤點（含遊戲內容、平台呈現、測試基礎設施、repo 流程）見 `docs/10-improvement-backlog.md`。
+
 ## 每款遊戲的開發步驟
 
 1. 讀規格 `docs/games/NN-*.md`，開原型實際玩

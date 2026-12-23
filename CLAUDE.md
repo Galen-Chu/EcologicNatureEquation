@@ -23,7 +23,7 @@
 | `src/games/{key}/` | 每款一個資料夾：`rules`／`solver`／`generator`／`module`／`view`／`spec.test` |
 | `pages/` | 每款遊戲一個 HTML 進入點（新增遊戲要同步 `vite.config.ts` 的 input） |
 | `e2e/` | Playwright 實玩測試 |
-| `docs/` | SA、設計核心、目錄、架構、生成、美術、排程、測試、發想池 |
+| `docs/` | SA、設計核心、目錄、架構、生成、美術、排程、測試、發想池、優化清單 |
 | `docs/games/` | 20 款規格，檔名 `NN-拼音代號.md` |
 | `prototypes/` | 20 款原型（規則有疑義時以原型的實際行為為準） |
 | `tools/` | 原型建置腳本與可在 Node 執行的規則核心 |
