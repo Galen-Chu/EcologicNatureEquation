@@ -47,4 +47,4 @@ e2e/              # Playwright 實玩測試
 
 ## 授權
 
-尚未決定（dev kit 未指定；對外發佈前需定案）。
+MIT（見 [LICENSE](LICENSE)；2026-12-23 由產品負責人定案）。
