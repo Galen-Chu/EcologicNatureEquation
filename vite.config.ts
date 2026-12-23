@@ -10,6 +10,7 @@ export default defineConfig({
       input: {
         index: r('index.html'),
         hecheng: r('pages/hecheng.html'),
+        heliu: r('pages/heliu.html'),
         zhuanpan: r('pages/zhuanpan.html'),
       },
     },
