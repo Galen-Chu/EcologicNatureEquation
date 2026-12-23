@@ -13,6 +13,7 @@ export default defineConfig({
         heliu: r('pages/heliu.html'),
         xunhuo: r('pages/xunhuo.html'),
         fuyu: r('pages/fuyu.html'),
+        shuzhi: r('pages/shuzhi.html'),
         zhuanpan: r('pages/zhuanpan.html'),
       },
     },
