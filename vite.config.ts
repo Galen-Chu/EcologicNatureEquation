@@ -9,6 +9,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         index: r('index.html'),
+        juzhen: r('pages/juzhen.html'),
         hecheng: r('pages/hecheng.html'),
         heliu: r('pages/heliu.html'),
         xunhuo: r('pages/xunhuo.html'),
