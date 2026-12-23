@@ -4,7 +4,9 @@ import { fileURLToPath, URL } from 'node:url';
 const r = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
 // 每款遊戲一個進入點（docs/04 §2）：新增遊戲時在 input 加一行
+// PAGES=1 時掛在 /EcologicNatureEquation/ 前綴下（GitHub Pages 專案網址）
 export default defineConfig({
+  base: process.env.PAGES === '1' ? '/EcologicNatureEquation/' : '/',
   build: {
     rollupOptions: {
       input: {

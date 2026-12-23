@@ -1,7 +1,9 @@
-// 首頁：20 款遊戲列表。全部已開發正式版，連到 /pages/。
+// 首頁（大廳）：20 款依類型分組、各自進度徽章（讀 five.{key}.v1 存檔）。
 import gamesJson from '../../data/games.json';
 import { elementToken } from '../core/ui/token';
 import { initTheme } from '../core/ui/theme';
+import { loadSave } from '../core/storage';
+import { progressOf } from './home-progress';
 import '../core/ui/base.css';
 import './home.css';
 
@@ -22,6 +24,9 @@ const READY = new Set([
   'tuishi', 'zhuanpan',
 ]);
 
+// 部署到 GitHub Pages 時整站掛在 /EcologicNatureEquation/ 前綴下（vite base）
+const BASE = import.meta.env.BASE_URL;
+
 initTheme();
 
 const app = document.getElementById('app')!;
@@ -37,28 +42,53 @@ sub.textContent = '以太陽、雨、森林、大地、海洋為核心的小遊�
 header.append(h1, sub);
 
 const list = document.createElement('div');
-list.className = 'games';
+list.className = 'lobby';
+
+// 依類型分組，組內維持 games.json 的編號順序
+const sections: { cat: string; games: GameMeta[] }[] = [];
 for (const g of gamesJson.games as GameMeta[]) {
-  const card = document.createElement(READY.has(g.key) ? 'a' : 'div');
-  card.className = `card ${READY.has(g.key) ? 'ready' : ''}`;
-  if (READY.has(g.key)) {
-    (card as HTMLAnchorElement).href = `/pages/${g.key}.html`;
-  }
-  const top = document.createElement('div');
-  top.className = 'top';
-  const num = document.createElement('span');
-  num.className = 'no';
-  num.textContent = String(g.no).padStart(2, '0');
-  const cat = document.createElement('span');
-  cat.className = 'cat';
-  cat.textContent = g.cat;
-  top.append(num, cat);
+  const sec = sections.find((s) => s.cat === g.cat);
+  if (sec) sec.games.push(g);
+  else sections.push({ cat: g.cat, games: [g] });
+}
+
+for (const { cat, games: gs } of sections) {
   const h2 = document.createElement('h2');
-  h2.textContent = g.name;
-  const role = document.createElement('p');
-  role.textContent = READY.has(g.key) ? g.pitch : `${g.role}（尚未開發）`;
-  card.append(top, h2, role);
-  list.appendChild(card);
+  h2.className = 'cat';
+  h2.textContent = `${cat}（${gs.length} 款）`;
+  const grid = document.createElement('div');
+  grid.className = 'games';
+  for (const g of gs) {
+    const ready = READY.has(g.key);
+    const card = document.createElement(ready ? 'a' : 'div');
+    card.className = `card ${ready ? 'ready' : ''}`;
+    if (ready) (card as HTMLAnchorElement).href = `${BASE}pages/${g.key}.html`;
+    const top = document.createElement('div');
+    top.className = 'top';
+    const numSpan = document.createElement('span');
+    numSpan.className = 'no';
+    numSpan.textContent = String(g.no).padStart(2, '0');
+    const catSpan = document.createElement('span');
+    catSpan.className = 'cat-tag';
+    catSpan.textContent = g.skill;
+    top.append(numSpan, catSpan);
+    const h3 = document.createElement('h3');
+    h3.textContent = g.name;
+    const role = document.createElement('p');
+    role.textContent = ready ? g.pitch : `${g.role}（尚未開發）`;
+    card.append(top, h3, role);
+    if (ready) {
+      const prog = progressOf(g.key, loadSave(g.key));
+      if (prog) {
+        const p = document.createElement('p');
+        p.className = 'prog';
+        p.textContent = prog;
+        card.appendChild(p);
+      }
+    }
+    grid.appendChild(card);
+  }
+  list.append(h2, grid);
 }
 
 wrap.append(header, list);
