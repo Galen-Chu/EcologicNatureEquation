@@ -16,6 +16,7 @@ export default defineConfig({
         daoliu: r('pages/daoliu.html'),
         xianji: r('pages/xianji.html'),
         pingheng: r('pages/pingheng.html'),
+        oula: r('pages/oula.html'),
         hecheng: r('pages/hecheng.html'),
         heliu: r('pages/heliu.html'),
         xunhuo: r('pages/xunhuo.html'),

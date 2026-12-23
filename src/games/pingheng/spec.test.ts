@@ -112,9 +112,9 @@ describe('產生器輔助', () => {
     const lv = generate('m', 'cf1');
     const grid = lv.sol.map((v, i) => (lv.lock[i] ? v : null));
     expect(countFill(grid, lv.tray)).toBe(1);
-    const idx = lv.sol.findIndex((v, i) => !lv.lock[i]);
+    const idx = lv.sol.findIndex((_v, i) => !lv.lock[i]);
     const withoutSol = lv.tray.filter((x) => x !== lv.sol[idx]);
-    const grid1 = [...lv.sol];
+    const grid1: (string | null)[] = [...lv.sol];
     grid1[idx] = null;
     expect(countFill(grid1, withoutSol.slice(0, lv.sol.filter((_, i) => !lv.lock[i]).length - 1))).toBe(0);
   });
