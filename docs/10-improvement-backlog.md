@@ -20,8 +20,8 @@
 
 | # | 項目 | 現況 | 建議做法 | 建議序 |
 |---|---|---|---|---|
-| 2-1 | favicon 缺 | 瀏覽器分頁為預設圖示 | 用五元素色塊自繪 SVG favicon（不用他人素材）＋ `<link rel="icon">` | 高（一次工） |
-| 2-2 | meta／OG 缺 | 分享連結無預覽 | 補 description、og:title/description/image（可用大廳截圖） | 中 |
+| 2-1 | ~~favicon 缺~~ ✅ 完成（2026-12-23） | 五元素色塊自繪 SVG（生態循環順序五直紋），inline data-URI 套用全部 21 個 HTML，免路徑前綴問題 | — | 完成 |
+| 2-2 | meta／OG 缺 | 首頁已補 `description`（2026-12-23）；og:title/description/image 待補（可用大廳截圖） | 中 |
 | 2-3 | PWA 離線可玩 | 純靜態站，斷網即掛 | manifest＋service worker 快取 assets（小遊戲合集很合適離線） | 中 |
 | 2-4 | 音效 | 無（roadmap 階段 4 已列） | 合成成功／配對／完成等短音效；需自製或 CC0 音源，預設可靜音 | 中 |
 | 2-5 | 全站進度總覽 | 大廳已有每款徽章 | 可加「圖鑑／成就」頁（各款存檔聚合：總關數、星等、圖鑑完成度） | 低 |
@@ -40,7 +40,7 @@
 
 | # | 項目 | 現況 | 建議做法 | 建議序 |
 |---|---|---|---|---|
-| 4-1 | repo metadata 🧑 | 無 description／topics／homepage | Settings 填描述、topics（`puzzle-games`、`typescript`、`vite` 等）、homepage＝Pages 網址（同其他作品集 repo 做法） | 高（一次工） |
+| 4-1 | ~~repo metadata~~ ✅ 完成（2026-12-23） | 已設繁中描述、homepage＝Pages 網址、8 個 topics（puzzle-game／web-game／casual-game／typescript／vite／vitest／playwright／zh-hant），經 GitHub API 驗證生效 | — | 完成 |
 | 4-2 | release 標記 🧑 | 無 tag | 打 `v1.0.0`（20 款＋大廳＋上線）並發 release notes | 中 |
 | 4-3 | Dependabot | 未設 | `.github/dependabot.yml` 追蹤 npm actions workflows（其他 repo 已有同款設定） | 中 |
 | 4-4 | GCM push 根治 🧑 | 開發 Agent 背景 push 會掛（憑證庫查無可用 GitHub 憑證，每次需人工 `! git push`） | 跑一次 `git credential-manager github login` 把憑證存好 | 高（對開發流程） |

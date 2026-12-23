@@ -18,6 +18,7 @@ test('載入無主控台錯誤：分組齊全、20 款全部可點進', async ({
   const errors = await collectErrors(page);
   await page.goto('/');
   await expect(page.locator('h1')).toHaveText('五元益智解謎');
+  await expect(page.locator('link[rel="icon"]')).toHaveCount(1);
   await expect(page.locator('.games a.card')).toHaveCount(20);
   await expect(page.locator('.lobby > .cat')).toHaveCount(7);
   await expect(page.locator('.games a.card:not(.ready)')).toHaveCount(0);
