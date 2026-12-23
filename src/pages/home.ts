@@ -16,7 +16,7 @@ interface GameMeta {
   pitch: string;
 }
 
-const READY = new Set(['hecheng', 'heliu', 'xunhuo', 'zhuanpan']);
+const READY = new Set(['hecheng', 'heliu', 'xunhuo', 'fuyu', 'zhuanpan']);
 
 initTheme();
 
