@@ -1,0 +1,24 @@
+/* 五元引水專屬樣式（自原型移植） */
+
+.stage { background: var(--sunk); border-radius: 12px; padding: clamp(8px, 2.5vw, 18px); }
+.pipes { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); width: min(100%, 420px); margin: 0 auto; gap: 4px; }
+.p {
+  all: unset;
+  aspect-ratio: 1;
+  position: relative;
+  cursor: pointer;
+  border-radius: 12px;
+  background: var(--cell);
+  display: grid;
+  place-items: center;
+}
+.p svg { position: absolute; inset: 6%; width: 88%; height: 88%; }
+.p .tok { position: relative; width: 44%; height: 44%; font-size: calc(100cqi / var(--n) * 0.2); z-index: 1; }
+.p.lock { background: repeating-linear-gradient(45deg, var(--wall, #61706a), var(--wall, #61706a) 25%, var(--wall2, #4e5c57) 25%, var(--wall2, #4e5c57) 50%); }
+.p.lock .tok { filter: saturate(0.8); }
+.p.hl { box-shadow: 0 0 0 3px var(--gold); }
+.p:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.pipes.won .p svg { filter: drop-shadow(0 0 2px rgba(76, 143, 214, 0.4)); }
+
+.stat { margin: 0; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 14px; }
+aside .prog { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
