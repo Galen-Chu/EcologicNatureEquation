@@ -9,6 +9,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         index: r('index.html'),
+        hecheng: r('pages/hecheng.html'),
         zhuanpan: r('pages/zhuanpan.html'),
       },
     },

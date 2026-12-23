@@ -1,4 +1,4 @@
-// 每款遊戲必須實作的介面（docs/04 §3）。
+// 每款遊戲必須實作的介面（docs/04 §3）。tiers 用 l/m/h 或自訂（固定題組遊戲如五元合成用關卡代號）。
 
 export type Tier = 'l' | 'm' | 'h';
 
@@ -18,8 +18,9 @@ export interface Hint<Action> {
 export interface GameModule<Level, State, Action> {
   key: string;
   generatorVersion: number;
-  tiers: Tier[];
-  generate(tier: Tier, seed: string): Level;
+  /** 'l'|'m'|'h' 或自訂代號（如關卡編號） */
+  tiers: readonly string[];
+  generate(tier: string, seed: string): Level;
   verify(level: Level): VerifyResult;
   init(level: Level): State;
   step(state: State, action: Action): State;
@@ -30,7 +31,7 @@ export interface GameModule<Level, State, Action> {
 /** 批次驗證腳手架（階段 1）：對任一 GameModule 產生 N 關並驗證 */
 export interface BatchReport {
   gameKey: string;
-  tier: Tier;
+  tier: string;
   total: number;
   failed: number;
   dupSeeds: number;
@@ -40,7 +41,7 @@ export interface BatchReport {
 
 export function batchValidate<L, S, A>(
   mod: GameModule<L, S, A>,
-  tier: Tier,
+  tier: string,
   seeds: string[],
 ): BatchReport {
   const t0 = performance.now();
