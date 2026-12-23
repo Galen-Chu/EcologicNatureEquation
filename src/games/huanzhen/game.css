@@ -1,0 +1,67 @@
+/* 五元環陣專屬樣式（自原型移植） */
+
+.stage { background: var(--sunk); border-radius: 12px; padding: clamp(10px, 3vw, 22px); }
+.board { position: relative; width: min(100%, 460px); aspect-ratio: 1; margin: 0 auto; container-type: inline-size; }
+.board svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.node {
+  position: absolute;
+  width: var(--ns, 16cqi);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px dashed var(--muted);
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  font: inherit;
+  color: var(--muted);
+}
+.node .tok { width: 100%; height: 100%; font-size: calc(var(--ns, 16cqi) * 0.45); }
+.node.full { border-color: transparent; }
+.node.lock { cursor: default; }
+.node.lock::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid var(--ink); opacity: 0.55; }
+.node.hl { box-shadow: 0 0 0 4px var(--accent); }
+.prod {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 9cqi;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: var(--sunk);
+}
+.prod .tok { width: 100%; height: 100%; font-size: 4.4cqi; }
+.prod.none { border: 1.5px dashed var(--muted); }
+.prod.dead { background: var(--warn); color: var(--surface); font: 700 4.4cqi/1 var(--display); }
+.core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 32cqi;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.4cqi;
+  pointer-events: none;
+}
+.core .tok { width: 8.4cqi; height: 8.4cqi; font-size: 4.2cqi; opacity: 0.35; }
+.core .got .tok { opacity: 1; box-shadow: 0 0 0 0.6cqi var(--accent); }
+
+#below { display: flex; flex-direction: column; gap: 10px; }
+#below .label { margin: 0; }
+.tray { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; min-height: 52px; }
+.tray button { all: unset; cursor: pointer; border-radius: 50%; width: 48px; height: 48px; display: grid; place-items: center; }
+.tray button .tok { width: 44px; height: 44px; font-size: 20px; }
+.tray button.sel { box-shadow: 0 0 0 3px var(--accent); }
+.tray button:focus-visible, .node:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+aside .prog { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+
+.pop { animation: pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1); }
+@keyframes pop { from { transform: scale(0.4); opacity: 0.3; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pop { animation: none; } }
