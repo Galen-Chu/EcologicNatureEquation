@@ -11,6 +11,7 @@ export default defineConfig({
         index: r('index.html'),
         hecheng: r('pages/hecheng.html'),
         heliu: r('pages/heliu.html'),
+        xunhuo: r('pages/xunhuo.html'),
         zhuanpan: r('pages/zhuanpan.html'),
       },
     },
