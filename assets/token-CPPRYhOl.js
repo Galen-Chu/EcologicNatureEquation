@@ -1,0 +1,1 @@
+import{e as o}from"./base-DTKAgKuY.js";function n(l,e={}){const r=o(l),t=document.createElement("span");return t.className=`tok ${e.cls??""}`.trim(),t.style.background=r.color,t.style.color=r.text_color,e.style&&t.setAttribute("style",`${t.getAttribute("style")};${e.style}`),t.textContent=r.glyph,t.setAttribute("aria-hidden","true"),t}export{n as e};
